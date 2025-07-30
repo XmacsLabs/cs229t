@@ -1,0 +1,373 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    \;
+
+    <assign|exu|<macro|var1|var2|\<bbb-E\><rsub|<arg|var1>><around*|[|<arg|var2>|]>>>
+
+    <assign|E|<macro|<with|font|Bbb|E>>>
+
+    <assign|qty|<macro|>>
+
+    <assign|abs|<macro|var|<around*|\||<arg|var>|\|>>>
+
+    <assign|ex|<macro|<with|font|Bbb|E>>>
+
+    <assign|Z|<macro|<with|font|Bbb|Z>>>
+
+    <assign|pp|<macro|<with|font|Bbb|P>>>
+
+    <assign|R|<macro|<with|font|Bbb|R>>>
+
+    <assign|norm|<macro|var|<around*|\<\|\|\>|<arg|var>|\<\|\|\>>>>
+
+    <assign|real|<macro|<with|font|Bbb|R>>>
+
+    <assign|reals|<macro|<with|font|Bbb|R>>>
+
+    <assign|gotod|<above|\<longrightarrow\>|d>>
+
+    <assign|argmin|<macro|arg min>>
+
+    <assign|eps|<\macro>
+      varepsilon
+    </macro>>
+
+    <assign|expt|<macro|<with|font-series|bold|E>>>
+
+    <assign|defn|<macro|\<triangleq\>>>
+
+    <assign|eqd|<above|=|d>>
+
+    <assign|Var|<macro|<with|font-family|rm|Var>>>
+
+    <assign|iid|<\macro>
+      <above|\<thicksim\>|<text|i.i.d.>>
+    </macro>>
+
+    <\new-theorem|claim>
+      Claim
+    </new-theorem>
+
+    <new-counter|subfigure>
+
+    <quasi|<assign|inc-figure|<\macro>
+      <compound|<unquote|<value|inc-figure>>><reset-subfigure>
+    </macro>>>
+
+    \;
+
+    <assign|render-sub-figure|<macro|name|fig|cap|<tabular*|<tformat|<style-with|src-compact|all|<cwith|1|-1|1|-1|cell-lsep|0spc>>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<cwith|2|2|1|1|cell-height|0.5fn>|<twith|table-valign|B>|<cwith|3|3|1|1|cell-hyphen|t>|<twith|table-hmode|min>|<twith|table-width|1par>|<table|<row|<cell|<resize|<arg|fig>|<minus|1l|2fn>||<plus|1r|2fn>|>>>|<row|<cell|>>|<row|<\cell>
+      <small|<\surround|<figure-name|<arg|name>>|>
+        <arg|cap>
+      </surround>>
+    </cell>>>>>>>
+
+    <assign|subfigure|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigure*|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigures|<\macro|fig>
+      <padded-normal|1fn|1fn|<tabular*|<tformat|<twith|table-width|1par>|<twith|table-hmode|min>|<cwith|1|1|1|1|cell-hyphen|t>|<cwith|1|-1|1|-1|cell-lsep|0spc>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<table|<row|<\cell>
+        <with|par-mode|center|par-line-sep|0.5fn|<arg|fig>>
+      </cell>>>>>>
+    </macro>>
+
+    <assign|multi-figure|<\macro|figa|figb|morefig|capa|capb|maincap>
+      <\big-figure>
+        <\subfigures>
+          <subfigure|<arg|figa>|<arg|capa>><subfigure|<arg|figb>|<arg|capb>><arg|morefig>
+        </subfigures>
+      </big-figure|<arg|maincap>>
+    </macro>>
+
+    <assign|proof-text|<macro|<localize|Proof>>>
+  </hide-preamble>
+
+  <\hide-preamble>
+    <assign|R|<macro|\<bbb-R\>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture #7<next-line>Scribe: Brian Zhang <htab|0pt>October 15, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  We will first give a brief review of what has been covered so far.
+
+  In the first few lectures, we stated and proved asymptotics on the maximum likelihood estimator. In particular, in the well-specified case, we showed that
+
+  <\equation*>
+    L<around|(|<wide|h|^>|)>-L<around|(|h<rsup|\<ast\>>|)>\<le\><frac|p|2*n>+o<qty><around|(|<frac|1|n>|)>
+  </equation*>
+
+  where <math|<wide|h|^>> is the empirical MLE, <math|h<rsup|\<ast\>>> is the ground truth function, <math|p> is the number of parameters in the model, <math|n> is the number of training examples, and <math|L> is the expected negative log likelihood (test error).
+
+  We then transitioned to non-asymptotics results, and simultaneously we dropped the assumption of well-specificity. We first observed that
+
+  <\equation*>
+    L<around|(|<wide|h|^>|)>-L<around|(|h<rsup|\<ast\>>|)>\<le\>2*sup<rsub|h><abs|<wide|L|^><around|(|h|)>-L<around|(|h|)>>
+  </equation*>
+
+  which allows us to use uniform convergence results to establish bounds on the generalization error. Our attention thus turned to bounding the right hand side of the above equation.
+
+  In the case of a finite hypothesis class <math|H>, using Hoeffding's inequality and then a union bound, we showed that, with probability at least <math|1-\<delta\>>,
+
+  <\equation*>
+    sup<rsub|h><abs|<wide|L|^><around|(|h|)>-L<around|(|h|)>>\<lesssim\><sqrt|<frac|log <abs|H>+log <around|(|2/\<delta\>|)>|n>>.
+  </equation*>
+
+  In the case of an infinite hypothesis class <math|H> parametrized by a bounded parameter <math|\<theta\>\<in\><R><rsup|p>>, we concluded that, with probability <math|1-O<qty><around|(|p<rsup|-10>|)>>,
+
+  <\equation*>
+    sup<rsub|h><abs|<wide|L|^><around|(|h|)>-L<around|(|h|)>>\<lesssim\><sqrt|<frac|p*log n|n>>
+  </equation*>
+
+  as long as the loss functions are sufficiently nice (Lipschitz and bounded).
+
+  Last week, we defined the notion of Rademacher complexity and used it to simplify our discussion of uniform convergence bounds. In particular, we saw that
+
+  <\equation*>
+    sup<rsub|h><abs|<wide|L|^><around|(|h|)>-L<around|(|h|)>>\<lesssim\>R<rsub|S><around|(|F|)>+<sqrt|<frac|log <around|(|2/\<delta\>|)>|n>>
+  </equation*>
+
+  where <math|R<rsub|S><around|(|F|)>> is the sample Rademacher complexity on a sample <math|S> of size <math|n>, and <math|F> is a family of loss functions. We note that <math|R<rsub|S><around|(|F|)>> can be replaced with the expected Rademacher complexity <math|R<rsub|n><around|(|F|)>=<E>*R<rsub|S><around|(|F|)>>, but that it is usually easier to reason about <math|R<rsub|S><around|(|F|)>> because there is one fewer expectation to worry about. If we use the <math|\<gamma\>>-margin loss, then
+
+  <\equation*>
+    R<rsub|S><around|(|F|)>\<le\><frac|R<rsub|S><around|(|H|)>|\<gamma\>>.
+  </equation*>
+
+  In this lecture, we will focus on bounding <math|R<rsub|S><around|(|H|)>>, which by Talagrand's Lemma and the above discussion will lead to bounds on <math|L<around|(|<wide|h|^>|)>-L<around|(|h<rsup|\<ast\>>|)>>. We will start with the case of a linear function with bounded parameter, and move to the more general setting of a neural network with a single hidden layer. We note that focusing on <math|R<rsub|S><around|(|H|)>> instead of <math|R<rsub|S><around|(|F|)>> carries another advantage: it allows us to ignore the labels and look at only the inputs, which often simplifies the analysis.
+
+  <section|Rademacher Complexity of Linear Models>
+
+  <\theorem>
+    <label|l2-thm>Let <math|H=<around*|{|x\<mapsto\>w<rsup|T>*x:<norm|w><rsub|2>\<le\>B|}><qty|x\<mapsto\>w<rsup|T>*x:<norm|w><rsub|2>\<le\>B>>. Assume that <math|<E><rsub|x\<sim\>p><norm|x><rsup|2>\<le\>C<rsup|2>>. Then
+
+    <\equation>
+      R<rsub|S><around|(|H|)>\<le\><frac|B|n>*<sqrt|<big|sum><rsub|i><norm|x<rsub|i>><rsub|2><rsup|2>><label|linear-sample>
+    </equation>
+
+    and
+
+    <\equation>
+      R<rsub|n><around|(|H|)>\<le\><frac|B*C|<sqrt|n>>.<label|linear>
+    </equation>
+  </theorem>
+
+  <\proof>
+    We have
+
+    <\align>
+      <tformat|<table|<row|<cell|R<rsub|S><around|(|H|)>>|<cell|=<E><rsub|\<sigma\>>*sup<rsub|<norm|w><rsub|2>\<le\>B> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*w<rsup|T>*x<rsub|i>>>|<row|<cell|>|<cell|=<E><rsub|\<sigma\>>*sup<rsub|<norm|w><rsub|2>\<le\>B> w<rsup|T><qty><around|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>|)>>>|<row|<cell|>|<cell|=<frac|B|n>*<E><rsub|\<sigma\>><norm|<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>><rsub|2>>>>>
+    </align>
+
+    since the <math|L<rsub|2>>-norm is self-dual
+
+    <\equation*>
+      =<frac|B|n>*<around*|(|<E><rsub|\<sigma\>><norm|<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>><rsub|2><rsup|2>|)><rsup|1/2>
+    </equation*>
+
+    by Jensen's inequality: <math|<E>*z=<E><sqrt|z<rsup|2>>\<le\><sqrt|<E>*z<rsup|2>>> for nonnegative <math|z>, since <math|<sqrt|\<cdot\>>> is concave
+
+    <\equation*>
+      \<leq\><frac|B|n><around*|(|<below|\<bbb-E\>|\<sigma\>><around*|[|<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2><around*|\<\|\|\>|x<rsub|i>|\<\|\|\>><rsub|2><rsup|2>+<big|sum><rsub|i\<neq\>j>\<sigma\><rsub|i>\<sigma\><rsub|j>x<rsub|i><rsup|T>x<rsub|j>|]>|)><rsup|1/2>
+    </equation*>
+
+    where the second sum vanished because the <math|\<sigma\><rsub|i>>'s are independent with mean <math|0>
+
+    \;
+
+    <\equation*>
+      =<frac|B|n>*<sqrt|<big|sum><rsub|i><norm|x<rsub|i>><rsub|2><rsup|2>>
+    </equation*>
+
+    This proves Eqn. <eqref|linear-sample>. Eqn. <eqref|linear> follows from taking an expectation:
+
+    <\equation*>
+      R<rsub|n><around|(|H|)>=<E>*R<rsub|S><around|(|H|)>=<frac|B|n>*<E><sqrt|<big|sum><rsub|i><norm|x<rsub|i>><rsub|2><rsup|2>>\<le\><frac|B|n>*<sqrt|<big|sum><rsub|i><E><norm|x<rsub|i>><rsub|2><rsup|2>>\<le\><frac|B*C|<sqrt|n>>
+    </equation*>
+
+    where the first inequality is another application of Jensen, and the second follows by definition of <math|C>.
+  </proof>
+
+  <\theorem>
+    <label|l1-thm>Let <math|H=<around*|{|x\<mapsto\>w<rsup|T>x:<around*|\<\|\|\>|w|\<\|\|\>><rsub|1>\<leq\>B|}><qty|x\<mapsto\>w<rsup|T>*x:<norm|w><rsub|1>\<le\>B>>. Assume that <math|<norm|x<rsub|i>><rsub|\<infty\>>\<le\>C> for all <math|i>. Let <math|d> be the dimension of the input; i.e. <math|x<rsub|i>\<in\><R><rsup|d>> for all <math|i>. Then
+
+    <\align>
+      <tformat|<table|<row|<cell|R<rsub|n><around|(|H|)>>|<cell|\<le\><frac|2*B*C<sqrt|log 2*d>|<sqrt|n>>.>>>>
+    </align>
+  </theorem>
+
+  <no-indent>We note first the similarities and differences between Theorems <reference|l2-thm> and <reference|l1-thm>. Theorem <reference|l2-thm> looks somewhat weaker: we have to make a stronger assumption, namely, <math|<norm|x<rsub|i>><rsub|\<infty\>>\<le\>C> for all <math|i>, instead of <math|<E><norm|x<rsub|i>><rsub|\<infty\>>\<le\>C>, and the addition of a factor of <math|2*<sqrt|log 2*d>>. We also remark that it is possible—even likely—that Theorems like <reference|l2-thm> and <reference|l1-thm> apply for other pairs of norm-dual norm pairs. However, since the most common norms are <math|L<rsub|1>,L<rsub|2>,L<rsub|\<infty\>>>, we will restrict our attention to these for this class. We will now give a sketch of the proof of Theorem <reference|l1-thm>. The full proof is left as a homework problem.
+
+  <with|proof|<\macro|body>
+    <render-proof|<proof-text> Sketch|<arg|body>>
+  </macro>|<\proof>
+    We will prove a slightly different statement, namely that with probability <math|1-d<rsup|-O<around|(|1|)>>> over the random choice of <math|\<sigma\>>, we have
+
+    <\equation>
+      sup<rsub|<norm|w><rsub|1>\<le\>B> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*w<rsup|T>*x<rsub|i>\<lesssim\><frac|2*B*C<sqrt|log d>|<sqrt|n>>.<label|sketch-result>
+    </equation>
+
+    \;
+
+    This looks similar enough to our theorem that the theorem sounds believable as long as the tail of the distribution of the LHS is not too heavy.
+
+    <\equation*>
+      sup<rsub|<norm|w><rsub|1>\<le\>B> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*w<rsup|T>*x<rsub|i>=sup<rsub|<norm|w><rsub|1>\<le\>B> w<rsup|T><qty><around|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>|)>=<frac|B|n><norm|<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>><rsub|\<infty\>>
+    </equation*>
+
+    Let <math|v=<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i>>. We claim that, with probability <math|1-d<rsup|-O<around|(|1|)>>> over the random choice of <math|\<sigma\>>, <math|<norm|v><rsub|\<infty\>>\<lesssim\>C<sqrt|n*log d>>, from which <eqref|sketch-result> follows immediately. To see this, fix an index <math|j>. Then <math|v<rsub|j>=<big|sum><rsub|i>\<sigma\><rsub|i>*x<rsub|i*j>>. Since the <math|x<rsub|i*j>> are all bounded by <math|C> and the <math|\<sigma\><rsub|i>> are independent, Hoeffding's inequality implies that
+
+    <\equation*>
+      Pr <around|[|<abs|v<rsub|j>>\<ge\>\<varepsilon\>|]>\<le\>2*exp <around|(|-O<qty><around|(|<frac|\<varepsilon\><rsup|2>|n*C<rsup|2>>|)>|)>.
+    </equation*>
+
+    Taking <math|<eps>=O<around|(|C<sqrt|n*log d>|)>>, we conclude that <math|Pr <around|[|<abs|v<rsub|j>>\<ge\><eps>|]>\<le\>d<rsup|-O<around|(|1|)>>>. Now a union bound over <math|j=1,\<ldots\>,d> gives that <math|Pr <around|[|<norm|v<rsub|j>>\<lesssim\>C<sqrt|n*log d>|]>\<le\>d<rsup|-O<around|(|1|)>>>, as desired. Notice that the constant hidden by the <math|O<around|(|1|)>> can be made small by increasing the constant hidden in the expression for <math|<eps>>; we will thus not concern ourselves with figuring out the constant factors since it is unnecessary.
+  </proof>>
+
+  <section|Rademacher Complexity of Neural Networks>
+
+  Somewhat surprisingly, it has been empirically observed <cite|neyshabur2017exploring> that, in a neural network with a single hidden layer and no regularization, increasing the number of hidden units improves (or, at least, does not hurt) the generalization loss even past the point when the number of hidden units suffices to achieve zero training error. A recent paper <cite|2018arXiv181005369W> gives some theoretical bounds that justify these practical observations. In the next two lectures, we will see some of these bounds.
+
+  Throughout this section, we will use the following notation:
+
+  <\itemize>
+    <item><math|\<Theta\>=<around|(|w,U|)>> are the parameters of the model
+
+    <item><math|f<rsub|\<Theta\>><around|(|x|)>=w<rsup|T>*\<phi\>*<around|(|U*x|)>> is the model function
+
+    <item><math|m> is the number of hidden units (i.e. the number of rows of <math|U>, and the number of elements of <math|w>)
+
+    <item><math|\<phi\><around|(|x|)>=max <around|(|x,0|)>> is the (element-wise) ReLU function
+
+    <item><math|<around|{|x<rsub|i>|}><rsub|i=1><rsup|n>\<subset\><R><rsup|d>> is the training set
+  </itemize>
+
+  <no-indent>The main theorem we will seek to prove has the form
+
+  <\theorem>
+    <dueto|Theorem 3.1 in <cite|2018arXiv181005369W>, informally>Suppose we train a two-layer neural network to minimize a logistic loss function. Then the generalization error decreases as the training error increases.
+  </theorem>
+
+  <no-indent>The proof and precise statement of this result will be deferred to the next lecture. We will first warm up by showing a simpler statement.
+
+  <\theorem>
+    <dueto|Special case of Theorem 43, in Section 6.4 of Percy Liang's notes><label|liang-thm>Let
+
+    <\equation*>
+      H=<around*|{|f<rsub|\<Theta\>>:<around*|\<\|\|\>|w|\<\|\|\>><rsub|2>\<leq\>B<rprime|'><space|1em>and<space|1em><around*|\<\|\|\>|u<rsub|i>|\<\|\|\>>\<leq\>B<space|1em>for \ all<space|1em>i|}>
+    </equation*>
+
+    where <math|u<rsub|i>> is the <math|i>th column of <math|U>. Then
+
+    <\equation*>
+      R<rsub|n><around|(|H|)>\<le\>2*B*B<rprime|'>*C<sqrt|<frac|m|n>>.
+    </equation*>
+  </theorem>
+
+  <\proof>
+    Let <math|g<rsub|U><around|(|x|)>\<triangleq\>\<phi\>*<around|(|U*x|)>> for matrices <math|U>. Then <math|f<rsub|\<Theta\>><around|(|x|)>=w<rsup|T>*g<rsub|U><around|(|x|)>>. Thus:
+
+    <\align>
+      <tformat|<table|<row|<cell|R<rsub|S><around*|(|H|)>=>|<cell|<E><rsub|\<sigma\>>*sup<rsub|\<Theta\>> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*w<rsup|T>*g<rsub|U><around|(|x<rsub|i>|)>>>|<row|<cell|=>|<cell|<E><rsub|\<sigma\>>*sup<rsub|\<Theta\>> w<rsup|T><qty><around|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*g<rsub|U><around|(|x<rsub|i>|)>|)>>>|<row|<cell|\<leq\>>|<cell|<E><rsub|\<sigma\>>*sup<rsub|\<Theta\>><norm|w><rsub|2><norm|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*g<rsub|U><around|(|x<rsub|i>|)>><rsub|2>>>>>
+    </align>
+
+    since we can always pick <math|w> to point in the same direction as <math|<frac|1|n><big|sum><rsub|i>\<sigma\><rsub|i>g<rsub|U><around*|(|x<rsub|i>|)>>
+
+    <\equation*>
+      =B<rprime|'><below|\<bbb-E\>|\<sigma\>> sup<rsub|U:<around*|\<\|\|\>|u<rsub|j>|\<\|\|\>><rsub|2>\<leq\>B \<forall\>j><around*|\<\|\|\>|<frac|1|n><big|sum><rsub|i>\<sigma\><rsub|i>g<rsub|U><around*|(|x<rsub|i>|)>|\<\|\|\>><rsub|2>
+    </equation*>
+
+    <\equation*>
+      B*<rprime|'><sqrt|m>*<E><rsub|\<sigma\>>*max<rsub|j> sup<rsub|<norm|u<rsub|j>><rsub|2>\<le\>B><abs|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*\<phi\>*<around|(|u<rsub|j><rsup|T>*x<rsub|i>|)>>
+    </equation*>
+
+    by symmetry
+
+    <\equation*>
+      =B*'<sqrt|m>*<E><rsub|\<sigma\>>*sup<rsub|<norm|u><rsub|2>\<le\>B><abs|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*\<phi\>*<around|(|u<rsup|T>*x<rsub|i>|)>>.
+    </equation*>
+
+    The expectation looks very suspiciously like <math|R<rsub|S><qty><around|(|<qty|x\<mapsto\>\<phi\>*<around|(|u<rsup|T>*x|)>:<norm|u><rsub|2>\<le\>B>|)>>; we only differ from the definition of Rademacher complexity by an absolute value sign. In fact, some sources, including the original paper on Rademacher complexity <cite|bartlett2002rademacher> define it with the absolute value sign. An analogue of Talagrand's Lemma for this definition is stated in Theorem 12 (Section 3.1) of <cite|bartlett2002rademacher>, in which we lose an extra factor of 2. Using this, since <math|\<phi\>> is 1-Lipschitz, we can continue
+
+    <\align>
+      <tformat|<table|<row|<cell|R<rsub|S><around|(|H|)>>|<cell|\<le\>2*B<rprime|'>*<sqrt|m>*<E><rsub|\<sigma\>>*sup<rsub|<norm|u><rsub|2>\<le\>B><abs|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*u<rsup|T>*x<rsub|i>><eq-number>>>|<row|<cell|>|<cell|=2*B<rprime|'>*<sqrt|m>*<E><rsub|\<sigma\>>*sup<rsub|<norm|u><rsub|2>\<le\>B> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*u<rsup|T>*x<rsub|i><eq-number>>>|<row|<cell|>|<cell|=2*B<rprime|'>*<sqrt|m>*R<rsub|S><qty><around|(|<qty|x\<mapsto\>u<rsup|T>*x:<norm|u><rsub|2>\<le\>B>|)><eq-number>>>|<row|<cell|R<rsub|n><around|(|H|)>>|<cell|\<le\>2*B<rprime|'>*<sqrt|m>*R<rsub|n><qty><around|(|<qty|x\<mapsto\>u<rsup|T>*x:<norm|u><rsub|2>\<le\>B>|)>\<le\>2*B*B<rprime|'>*C<sqrt|<frac|m|n>><eq-number>>>>>
+    </align>
+
+    where the last line follows from Theorem <reference|l2-thm>.
+  </proof>
+
+  <no-indent>Theorem <reference|liang-thm> is weaker than the theorem we would like to prove, since there is a <math|<sqrt|m>> in the numerator which we'd like to get rid of. We will refine this bound in the next lecture.
+
+  <\bibliography|bib|tm-plain|10_15_final>
+    <\bib-list|3>
+      <bibitem*|1><label|bib-bartlett2002rademacher>Peter<nbsp>L Bartlett<localize| and >Shahar Mendelson. <newblock>Rademacher and gaussian complexities: risk bounds and structural results. <newblock><with|font-shape|italic|Journal of Machine Learning Research>, 3(Nov):463-482, 2002.<newblock>
+
+      <bibitem*|2><label|bib-neyshabur2017exploring>Behnam Neyshabur, Srinadh Bhojanapalli, David McAllester<localize|, and >Nati Srebro. <newblock>Exploring generalization in deep learning. <newblock><localize|In ><with|font-shape|italic|Advances in Neural Information Processing Systems>, <localize|pages >5947-5956. 2017.<newblock>
+
+      <bibitem*|3><label|bib-2018arXiv181005369W>C.<nbsp>Wei, J.<nbsp>D.<nbsp>Lee, Q.<nbsp>Liu<localize|, and >T.<nbsp>Ma. <newblock>On the Margin Theory of Feedforward Neural Networks. <newblock><with|font-shape|italic|ArXiv e-prints>, oct 2018.<newblock>
+    </bib-list>
+  </bibliography>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|2>>
+    <associate|auto-3|<tuple|3|3>>
+    <associate|auto-4|<tuple|7|5>>
+    <associate|bib-2018arXiv181005369W|<tuple|3|5>>
+    <associate|bib-bartlett2002rademacher|<tuple|1|5>>
+    <associate|bib-neyshabur2017exploring|<tuple|2|5>>
+    <associate|l1-thm|<tuple|2|3>>
+    <associate|l2-thm|<tuple|1|2>>
+    <associate|liang-thm|<tuple|4|4>>
+    <associate|linear|<tuple|2|2>>
+    <associate|linear-sample|<tuple|1|2>>
+    <associate|sketch-result|<tuple|3|3>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|bib>
+      neyshabur2017exploring
+
+      2018arXiv181005369W
+
+      2018arXiv181005369W
+
+      bartlett2002rademacher
+
+      bartlett2002rademacher
+    </associate>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Rademacher Complexity of Linear Models> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Rademacher Complexity of Neural Networks> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|Bibliography> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>

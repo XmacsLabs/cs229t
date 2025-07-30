@@ -1,0 +1,449 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|exu|<macro|var1|var2|\<bbb-E\><rsub|<arg|var1>><around*|[|<arg|var2>|]>>>
+
+    <assign|E|<macro|<with|font|Bbb|E>>>
+
+    <assign|ex|<macro|<with|font|Bbb|E>>>
+
+    <assign|Z|<macro|<with|font|Bbb|Z>>>
+
+    <assign|pp|<macro|<with|font|Bbb|P>>>
+
+    <assign|R|<macro|<with|font|Bbb|R>>>
+
+    <assign|norm|<macro|var|<around*|\<\|\|\>|<arg|var>|\<\|\|\>>>>
+
+    <assign|real|<macro|<with|font|Bbb|R>>>
+
+    <assign|reals|<macro|<with|font|Bbb|R>>>
+
+    <assign|gotod|<above|\<longrightarrow\>|d>>
+
+    <assign|argmin|<macro|arg min>>
+
+    <assign|eps|<\macro>
+      varepsilon
+    </macro>>
+
+    <assign|expt|<macro|<with|font-series|bold|E>>>
+
+    <assign|defn|<macro|\<triangleq\>>>
+
+    <assign|eqd|<above|=|d>>
+
+    <assign|Var|<macro|<with|font-family|rm|Var>>>
+
+    <assign|iid|<\macro>
+      <above|\<thicksim\>|<text|i.i.d.>>
+    </macro>>
+
+    <\new-theorem|claim>
+      Claim
+    </new-theorem>
+
+    <new-counter|subfigure>
+
+    <quasi|<assign|inc-figure|<\macro>
+      <compound|<unquote|<value|inc-figure>>><reset-subfigure>
+    </macro>>>
+
+    \;
+
+    <assign|render-sub-figure|<macro|name|fig|cap|<tabular*|<tformat|<style-with|src-compact|all|<cwith|1|-1|1|-1|cell-lsep|0spc>>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<cwith|2|2|1|1|cell-height|0.5fn>|<twith|table-valign|B>|<cwith|3|3|1|1|cell-hyphen|t>|<twith|table-hmode|min>|<twith|table-width|1par>|<table|<row|<cell|<resize|<arg|fig>|<minus|1l|2fn>||<plus|1r|2fn>|>>>|<row|<cell|>>|<row|<\cell>
+      <small|<\surround|<figure-name|<arg|name>>|>
+        <arg|cap>
+      </surround>>
+    </cell>>>>>>>
+
+    <assign|subfigure|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigure*|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigures|<\macro|fig>
+      <padded-normal|1fn|1fn|<tabular*|<tformat|<twith|table-width|1par>|<twith|table-hmode|min>|<cwith|1|1|1|1|cell-hyphen|t>|<cwith|1|-1|1|-1|cell-lsep|0spc>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<table|<row|<\cell>
+        <with|par-mode|center|par-line-sep|0.5fn|<arg|fig>>
+      </cell>>>>>>
+    </macro>>
+
+    <assign|multi-figure|<\macro|figa|figb|morefig|capa|capb|maincap>
+      <\big-figure>
+        <\subfigures>
+          <subfigure|<arg|figa>|<arg|capa>><subfigure|<arg|figb>|<arg|capb>><arg|morefig>
+        </subfigures>
+      </big-figure|<arg|maincap>>
+    </macro>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture #6<next-line>Scribe: Jay Whang and Patrick Cho <htab|0pt>October 10, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  Recall in the last lecture that for any family of scalar functions <math|\<cal-F\>>, we have
+
+  <\equation>
+    <label|eq:1><E><rsub|z<rsub|1>,...,z<rsub|n>\<sim\>p><around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|i=1><rsup|n>f<around|(|z<rsub|i>|)>-<E><rsub|z\<sim\>p><around|[|f<around|(|z|)>|]>|)>|]>\<leq\>2*\<cal-R\><rsub|n><around|(|\<cal-F\>|)>
+  </equation>
+
+  where
+
+  <\equation>
+    \<cal-R\><rsub|n><around|(|\<cal-F\>|)>\<triangleq\><E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|<E><rsub|<stack|<tformat|<table|<row|<cell|\<sigma\><rsub|i>\<sim\><around|{|-1,1|}>>>|<row|<cell|i=1,...,n>>>>>>*<around*|[|sup<rsub|f\<in\>\<cal-F\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|]>|]>
+  </equation>
+
+  Let us define a family of functions, <math|\<cal-F\>>, that depends on loss function <math|\<ell\>> and hypothesis class <math|\<cal-H\>> in the following manner
+
+  <\equation>
+    <label|eq:3>\<cal-F\>=<around|{|z=<around|(|x,y|)>\<mapsto\>\<ell\><around|(|<around|(|x,y|)>,h|)>:h\<in\>\<cal-H\>|}>
+  </equation>
+
+  Then, we have
+
+  <\equation>
+    <E><rsub|z<rsub|1>,...,z<rsub|n>><around*|[|sup<rsub|h\<in\>\<cal-H\>><around*|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>|]>\<leq\>4*\<cal-R\><rsub|n><around|(|\<cal-F\>|)>
+  </equation>
+
+  where the multiple of 2 comes from applying equation <eqref|eq:1> twice - once with the original loss function and another with the negative of the original loss function.
+
+  In this lecture, we will try to prove the corresponding high probability bound. In particular, we will see that this bound does not depend on the complexity of hypothesis class <math|\<cal-H\>>. We will also see this bound applied on two specific loss functions - hinge loss and 0-1 loss. Using Talagrand's lemma, we will see that the bound for these two loss functions no longer depend on the loss function.
+
+  <section|Preliminaries>
+
+  <\definition>
+    Let <math|S=<around|{|z<rsub|1>,...,z<rsub|n>|}>> be a set of i.i.d. examples from some distribution <math|p>.
+
+    The <with|font-series|bold|empirical Rademacher complexity> <math|\<cal-R\><rsub|S><around|(|\<cal-F\>|)>> is defined as:
+
+    <\equation>
+      \<cal-R\><rsub|S><around|(|\<cal-F\>|)>\<triangleq\><E><rsub|<stack|<tformat|<table|<row|<cell|\<sigma\><rsub|i>\<sim\><around|{|-1,1|}>>>|<row|<cell|i=1,...,n>>>>>><around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|)>|]>
+    </equation>
+  </definition>
+
+  Comparing the definitions of <math|\<cal-R\><rsub|n><around|(|\<cal-F\>|)>> and <math|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>>, we have
+
+  <\equation>
+    \<cal-R\><rsub|n><around|(|\<cal-F\>|)>=<E><rsub|z<rsub|1>,...,z<rsub|n>\<sim\>p><around*|[|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>|]>
+  </equation>
+
+  <\definition>
+    A function <math|f:\<bbb-R\><rsup|n>\<to\>\<bbb-R\>> satisfies the <with|font-series|bold|bounded difference condition> if
+
+    <\equation*>
+      \<exists\><nbsp>c<rsub|1>,...*c<rsub|n>\<geq\>0<text|such that>
+    </equation*>
+
+    <\equation*>
+      <around*|\||f<around|(|x<rsub|1>,...,x<rsub|i>,...,x<rsub|n>|)>-f<around|(|x<rsub|1>,...,x<rsub|i><rprime|'>,...,x<rsub|n>|)>|\|>\<leq\>c<rsub|i><space|0.17em><space|0.17em><space|0.17em>\<forall\>i,x<rsub|1>,...,x<rsub|n>,x<rsub|i><rprime|'>
+    </equation*>
+  </definition>
+
+  <\theorem>
+    [McDiarmid's Inequality] Let <math|f:\<bbb-R\><rsup|n>\<to\>\<bbb-R\>> satisfy the bounded difference condition. Let <math|x<rsub|1>,...,x<rsub|n>> be independent random variables. Then,
+
+    <\equation>
+      Pr <around*|[|f<around|(|x<rsub|1>,...*x<rsub|n>|)>-<E><around*|[|f<around|(|x<rsub|1>,...,x<rsub|n>|)>|]>\<geq\>\<varepsilon\>|]>\<leq\>exp <around*|(|-<frac|2*\<varepsilon\><rsup|2>|<big|sum><rsub|i=1><rsup|n>c<rsub|i><rsup|2>>|)>
+    </equation>
+  </theorem>
+
+  Comparing McDiarmid's Inequality to other concentration inequalities such as Hoeffding's Inequality, we realize that the function is no longer a summation of <math|x<rsub|1>,\<ldots\>,x<rsub|n>>.
+
+  <section|High Probability Bounds>
+
+  <\lemma>
+    Let <math|\<ell\><around|(|z,h|)>\<in\><around|[|-1,1|]>>. Then, w.p. <math|\<geq\>1-\<delta\>>,
+
+    <\equation>
+      \<cal-R\><rsub|s><around|(|\<cal-F\>|)>-\<cal-R\><rsub|n><around|(|\<cal-F\>|)>\<leq\><sqrt|<frac|2*log <frac|1|\<delta\>>|n>>
+    </equation>
+  </lemma>
+
+  <\proof>
+    Let
+
+    <\equation>
+      g<around|(|z<rsub|1>,...*z<rsub|n>|)>=\<cal-R\><rsub|s><around|(|\<cal-F\>|)>=<E><rsub|\<sigma\>><around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|)>|]>
+    </equation>
+
+    Then, we have
+
+    <\align*>
+      <tformat|<table|<row|<cell|>|<cell|<around*|\||g<around|(|z<rsub|1>,...,z<rsub|i>,...*z<rsub|n>|)>-g<around|(|z<rsub|1>,...,z<rsub|i><rprime|'>,...*z<rsub|n>|)>|\|>>>|<row|<cell|>|<cell|=<E><rsub|\<sigma\>>*<around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|j=1><rsup|n>\<sigma\><rsub|j>*f<around|(|z<rsub|j>|)>|)>-sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|j=1><rsup|n>\<sigma\><rsub|j>*f<around|(|z<rsub|j>|)>-\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>+\<sigma\><rsub|i>*f<around|(|z<rsub|i><rprime|'>|)>|)>|]>>>|<row|<cell|>|<cell|\<leq\><E><rsub|\<sigma\>>*<around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|j=1><rsup|n>\<sigma\><rsub|j>*f<around|(|z<rsub|j>|)>|)>-sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<big|sum><rsub|j=1><rsup|n>\<sigma\><rsub|j>*f<around|(|z<rsub|j>|)>|)>+sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<around*|\||\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>-\<sigma\><rsub|i>*f<around|(|z<rsub|i><rprime|'>|)>|\|>|)>|]>>>|<row|<cell|>|<cell|=<E><rsub|\<sigma\>><around*|[|sup<rsub|f\<in\>\<cal-F\>><around*|(|<frac|1|n>*<around*|\||\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>-\<sigma\><rsub|i>*f<around|(|z<rsub|i><rprime|'>|)>|\|>|)>|]>>>|<row|<cell|>|<cell|\<leq\><frac|2|n>>>|<row|<cell|>|<cell|>>>>
+    </align*>
+
+    where we use in order: definition of <math|g>, <math|sup <around|(|A|)>\<leq\>sup <around|(|A-B|)>+sup <around|\||B|\|>>, cancellation of terms, <math|f\<in\><around|[|-1,1|]>>.
+
+    Therefore, setting <math|c<rsub|i>=<frac|2|n>> and applying McDiarmid's Inequality, we have
+
+    <\align*>
+      <tformat|<table|<row|<cell|Pr <around*|[|g-<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p><around|[|g|]>\<geq\>\<varepsilon\>|]>>|<cell|=Pr <around*|[|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>-\<cal-R\><rsub|n><around|(|\<cal-F\>|)>\<geq\>\<varepsilon\>|]>>>|<row|<cell|>|<cell|\<leq\>exp <around*|(|-<frac|2*\<varepsilon\><rsup|2>|<big|sum><rsub|i=1><rsup|n>c<rsub|i><rsup|2>>|)>>>|<row|<cell|>|<cell|=exp <around*|(|-<frac|2*\<varepsilon\><rsup|2>|<frac|4|n>>|)>>>|<row|<cell|>|<cell|=exp <around*|(|-<frac|n*\<varepsilon\><rsup|2>|2>|)>>>|<row|<cell|>|<cell|=\<delta\>>>|<row|<cell|>|<cell|>>>>
+    </align*>
+
+    This is achieved by setting
+
+    <\equation*>
+      \<varepsilon\>=<sqrt|<frac|2*log <frac|1|\<delta\>>|n>>
+    </equation*>
+  </proof>
+
+  So, w.p. <math|1-\<delta\>>, we have
+
+  <\equation>
+    <label|eq:10>\<cal-R\><rsub|s><around|(|\<cal-F\>|)>-\<cal-R\><rsub|n><around|(|\<cal-F\>|)>\<leq\><sqrt|<frac|2*log <frac|1|\<delta\>>|n>>
+  </equation>
+
+  <\theorem>
+    <label|theorem:concentration>Let <math|\<ell\><around|(|z,h|)>\<in\><around|[|-1,1|]>>. Then, w.p. <math|\<geq\>1-\<delta\>>,
+
+    <\equation>
+      <around*|\||<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|sup<rsub|h\<in\>\<cal-H\>> <wide|L|^><around|(|h|)>-L<around|(|h|)>|]>-sup<rsub|h\<in\>\<cal-H\>> <wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>\<le\><sqrt|<frac|2*log <around|(|2/\<delta\>|)>|n>>
+    </equation>
+  </theorem>
+
+  <with|font-series|bold|Remark:> Note that in the lecture, we showed a variant of this theorem:
+
+  <\equation*>
+    <around*|\||<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p><around*|[|sup<rsub|h\<in\>\<cal-H\>><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>|]>-sup<rsub|h\<in\>\<cal-H\>><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>|\|>\<le\><sqrt|<frac|2*log <around|(|2/\<delta\>|)>|n>>
+  </equation*>
+
+  The inequality above is indeed true and can be proved with the same technique as below. However, it's a bit less convenient to deal with the absolute value in <math|<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p><around*|[|sup<rsub|h\<in\>\<cal-H\>><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>|]>> when we trying to bound it from above.
+
+  <\proof>
+    Define <math|g<around|(|z<rsub|1>,\<ldots\>,z<rsub|n>|)>=sup <rsub|h\<in\>\<cal-H\>><frac|1|n>*<big|sum>\<ell\><around|(|z<rsub|i>,h|)>-L<around|(|h|)>>.
+
+    For notational simplicity, write <math|A=<wide|L|^><around|(|h|)>-L<around|(|h|)>=<around*|(|<frac|1|n>*<big|sum>\<ell\><around|(|z<rsub|i>,h|)>|)>-L<around|(|h|)>> and <math|B=<frac|1|n>*<around|(|\<ell\><around|(|z<rsub|i>,h|)>-\<ell\><around|(|z<rsub|i><rprime|'>,h|)>|)>>. Then <math|g<around|(|z<rsub|1>,\<ldots\>,z<rsub|n>|)>=sup <rsub|h\<in\>\<cal-H\>>A> and <math|g<around|(|z<rsub|1>,\<ldots\>,z<rsub|i><rprime|'>,\<ldots\>,z<rsub|n>|)>=sup <rsub|h\<in\>\<cal-H\>><around|(|A-B|)>>.
+
+    Then,
+
+    <\align*>
+      <tformat|<table|<row|<cell|\|g<around|(|z<rsub|1>,\<ldots\>,z<rsub|i>,\<ldots\>,z<rsub|n>|)>>|<cell|-g<around|(|z<rsub|1>,\<ldots\>,z<rsub|i><rprime|'>,\<ldots\>,z<rsub|n>|)>\|>|<cell|>|<cell|>>|<row|<cell|>|<cell|=<around*|\||sup <rsub|h\<in\>\<cal-H\>><around|(|A|)>-sup <rsub|h\<in\>\<cal-H\>><around|(|A-B|)>|\|>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<le\>sup<rsub|h\<in\>H><around*|\||A-<around|(|A-B|)>|\|>>|<cell|>|<cell|sup<text| is a contraction>>>|<row|<cell|>|<cell|\<le\>sup<rsub|h\<in\>H><around|\||B|\|>>|<cell|>|<cell|>>|<row|<cell|>|<cell|=sup<rsub|h\<in\>H><around*|\||<frac|1|n>*<around|(|\<ell\><around|(|z<rsub|i>,h|)>-\<ell\><around|(|z<rsub|i><rprime|'>,h|)>|)>|\|>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<le\><frac|2|n>>|<cell|>|<cell|\<ell\>\<in\><around|[|-1,1|]>>>>>
+    </align*>
+
+    Thus, <math|g> satisfies the bounded difference condition. Applying McDiarmid's Inequality on <math|g> with <math|c<rsub|i>=<frac|2|n>>, we get:
+
+    <\align*>
+      <tformat|<table|<row|<cell|Pr>|<cell|<around*|[|sup <rsub|h\<in\>\<cal-H\>><wide|L|^><around|(|h|)>-L<around|(|h|)>-<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|sup <rsub|h\<in\>\<cal-H\>><wide|L|^><around|(|h|)>-L<around|(|h|)>|]>|]>>>|<row|<cell|>|<cell|=Pr <around*|[|g<around|(|z<rsub|1>,\<ldots\>,z<rsub|n>|)>-<E>g<around|(|z<rsub|1>,\<ldots\>,z<rsub|n>|)>\<ge\>\<varepsilon\>|]>>>|<row|<cell|>|<cell|\<le\>exp <around*|(|-<frac|2*\<varepsilon\><rsup|2>|<big|sum>c<rsub|i><rsup|2>>|)>=exp <around*|(|<frac|-n*\<varepsilon\><rsup|2>|2>|)>>>>>
+    </align*>
+
+    Finally, applying this to <math|g> and <math|-g>, and solving for <math|\<varepsilon\>> gives: w.p <math|1-\<delta\>>,
+
+    <\equation*>
+      <around*|\||sup <rsub|h\<in\>\<cal-H\>><wide|L|^><around|(|h|)>-L<around|(|h|)>-<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|sup <rsub|h\<in\>\<cal-H\>><wide|L|^><around|(|h|)>-L<around|(|h|)>|]>|\|>\<le\><sqrt|<frac|2*log <around|(|2/\<delta\>|)>|n>>
+    </equation*>
+  </proof>
+
+  <section|Bounding the excess risk>
+
+  Theorem<nbsp><reference|theorem:concentration>, combined with the symmetrization argument, gives a high probability bound on the excess risk in terms of the Rademacher complexity and the concentration level. We state this formally in the following theorem.
+
+  <\theorem>
+    Let <math|\<ell\><around|(|z,h|)>\<in\><around|[|-1,1|]>> for all <math|h\<in\>H> and <math|F=<around|{|z\<mapsto\>\<ell\><around|(|z,h|)>:h\<in\>H|}>> be the loss class. Then we have with probability at least <math|1-\<delta\>> the excess risk bound
+
+    <\equation>
+      L<around|(|<wide|h|^>|)>-L<around|(|h<rsup|\<ast\>>|)>\<le\>4*R<rsub|n><around|(|F|)>++2*<sqrt|<frac|2*log <around|(|4/\<delta\>|)>|n>>.
+    </equation>
+  </theorem>
+
+  <with|font-series|bold|Remark 1: >The constant 4 can be improved if we sacrifice the constant in front of <math|<sqrt|<frac|log <around|(|4/\<delta\>|)>|n>>> because in the proof below, for <math|h<rsup|\<ast\>>> we don't have to use a uniform convergence result. We can directly apply Hoeffding inequality on <math|L<around|(|h<rsup|\<ast\>>|)>-<wide|L|^><around|(|h<rsup|\<ast\>>|)>>. Although in general for the purpose of this class we don't care much about absolute constant dependency.
+
+  <with|font-series|bold|Remark 2: >The proof below is slightly different from the proof given in the lecture. Here we go through <math|<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|sup<rsub|h\<in\>\<cal-H\>> <wide|L|^><around|(|h|)>-L<around|(|h|)>|]>> and <math|<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p>*<around*|[|sup<rsub|h\<in\>\<cal-H\>>-<wide|L|^><around|(|h|)>+L<around|(|h|)>|]>> instead of <math|<E><rsub|z<rsub|1>,...*z<rsub|n>\<sim\>p><around*|[|sup<rsub|h\<in\>\<cal-H\>><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>|]>> in the lecture. To some extent, the reason why this is easier is that we no longer use the absolute value inside the sup.
+
+  <\proof>
+    We have
+
+    <\align*>
+      <tformat|<table|<row|<cell|>|<cell|<space|1em>L<around|(|<wide|h|^>|)>-L<around|(|h<rsup|\<ast\>>|)>=L<around|(|<wide|h|^>|)>-<wide|L|^><around|(|<wide|h|^>|)>+<wide*|<wide|L|^><around|(|<wide|h|^>|)>-<wide|L|^><around|(|h<rsup|\<ast\>>|)>|\<wide-underbrace\>><rsub|\<le\>0>+<wide|L|^><around|(|h<rsup|\<ast\>>|)>-L<around|(|h<rsup|\<ast\>>|)>>>|<row|<cell|>|<cell|\<le\><wide*|sup<rsub|h\<in\>H> L<around|(|h|)>-<wide|L|^><around|(|h|)>|\<wide-underbrace\>><rsub|<math-up|I>>+<wide*|sup<rsub|h\<in\>H> <wide|L|^><around|(|h|)>-L<around|(|h|)>|\<wide-underbrace\>><rsub|<math-up|II>>.>>>>
+    </align*>
+
+    For term II, applying Theorem<nbsp><reference|theorem:concentration> and standard symmetrization argument, we get that with probability at least <math|1-\<delta\>/2>,
+
+    <\equation*>
+      sup<rsub|h\<in\>H> <wide|L|^><around|(|h|)>-L<around|(|h|)>\<le\><E>*<around*|[|sup<rsub|h\<in\>H> <wide|L|^><around|(|h|)>-L<around|(|h|)>|]>+<sqrt|<frac|2*log <around|(|4/\<delta\>|)>|n>>\<le\>2*R<rsub|n><around|(|F|)>+<sqrt|<frac|2*log <around|(|4/\<delta\>|)>|n>>.
+    </equation*>
+
+    For term I, the same argument with losses <math|-\<ell\><around|(|z,h|)>> gives that with probability at least <math|1-\<delta\>/2>,
+
+    <\equation*>
+      sup<rsub|h\<in\>H> L<around|(|h|)>-<wide|L|^><around|(|h|)>\<le\><E>*<around*|[|sup<rsub|h\<in\>H> L<around|(|h|)>-<wide|L|^><around|(|h|)>|]>+<sqrt|<frac|2*log <around|(|4/\<delta\>|)>|n>>\<le\>2*R<rsub|n><around|(|F<rsup|->|)>+<sqrt|<frac|2*log <around|(|4/\<delta\>|)>|n>>,
+    </equation*>
+
+    where <math|F<rsup|->=<around|{|-f:f\<in\>F|}>> is the negative loss class. By the union bound, the above two events happen together with probability at least <math|1-\<delta\>>. Further noticing that <math|R<rsub|n><around|(|F<rsup|->|)>=R<rsub|n><around|(|F|)>> (as <math|\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)><above|=|d>\<sigma\><rsub|i>*<around|(|-f<around|(|z<rsub|i>|)>|)>>, we obtain the desired result.
+  </proof>
+
+  <section|Geometric Viewpoint of Rademacher Complexity>
+
+  Let <math|Q=<around|{|<around|(|f<around|(|z<rsub|1>|)>,...,f<around|(|z<rsub|n>|)>|)>:f\<in\>\<cal-F\>|}>\<subseteq\>\<bbb-R\><rsup|m>>. We can think of each element of the set <math|Q> as the a vector of losses calculated for a single hypothesis in the hypothesis class <math|\<cal-H\>>. Then,
+
+  <\equation>
+    \<cal-R\><rsub|s><around|(|\<cal-F\>|)>=<E><rsub|\<sigma\>>*sup<rsub|v\<in\>Q> <frac|1|n>*<around*|\<\<less\>\>|v,\<sigma\>|\<\<gtr\>\>>
+  </equation>
+
+  From this viewpoint, the complexity of the set Q can be viewed as the following process. Firstly, pick a random <math|\<sigma\>\<in\>\<bbb-R\><rsup|n>> where <math|\<sigma\><rsub|i>\<in\><around|{|-1,1|}>>. Then, we pick the largest point <math|v> in the set Q that maximizes the dot product between <math|v> and <math|\<sigma\>>. Finally, we take an expectation over <math|\<sigma\>>.
+
+  In particular, let us fix a loss function <math|\<ell\>> and a dataset <math|<around|(|z<rsub|1>,...*z<rsub|n>|)>>. Given this loss function, if the hypothesis class <math|\<cal-H\>> results in the vector of losses pointing in the same direction, then the Rademacher complexity is low. This is because when taking the <math|sup> over elements in the set <math|Q>, it is difficult to find one that has a small cosine distance (or large dot product). On the other hand, if the hypothesis class <math|\<cal-H\>> allows the vector of losses to point in many different directions, then the Rademacher complexity is high.
+
+  <section|Talagrand's Lemma>
+
+  This lemma is also known as <em|contraction principle> and <em|Lipschitz composition>.
+
+  <\lemma>
+    [Contraction principle] Let <math|\<phi\>:\<bbb-R\>\<mapsto\>\<bbb-R\>> be a <math|k>-Lipschitz function, then
+
+    <\equation>
+      \<cal-R\><rsub|s>*<around|(|\<phi\>\<circ\>\<cal-H\>|)>\<leq\>k\<cdot\>\<cal-R\><rsub|s><around|(|\<cal-H\>|)>,
+    </equation>
+
+    where <math|\<phi\>\<circ\>\<cal-H\>=<around|{|z\<mapsto\>\<phi\><around|(|h<around|(|z|)>|)>:h\<in\>\<cal-H\>|}>>.
+  </lemma>
+
+  <section|Moving from <math|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>*<text|to >\<cal-R\><rsub|s><around|(|\<cal-H\>|)>>>
+
+  Consider a family of loss functions <math|\<cal-F\>=<around|{|z\<mapsto\>\<ell\><around|(|<around|(|x,y|)>,h|)>:h\<in\>\<cal-H\>|}>> where <math|\<ell\><around|(|<around|(|x,y|)>,h|)>> can be expressed as
+
+  <\equation*>
+    \<ell\><around|(|<around|(|x,y|)>,h|)>=\<ell\><around|(|h<around|(|x|)>,y|)>
+  </equation*>
+
+  Then, we can use Talagrand's lemma to remove the influence of the loss function. Concretely, instead of the Rademacher complexity of the family of functions <math|\<cal-F\>>, we can derive a bound that depends on the Rademacher complexity of the hypothesis class <math|\<cal-H\>>. To be concrete, let us consider binary classification where <math|y<rsub|i>\<sim\><around|{|-1,+1|}>> together with two losses - hinge loss and binary loss.
+
+  <subsection|Hinge Loss>
+
+  For hinge loss, we have
+
+  <\equation*>
+    \<ell\><around|(|z,h|)>=max <around|(|0,1-y<rsub|i>*h<around|(|x<rsub|i>|)>|)>
+  </equation*>
+
+  The hinge loss is 1-lipschitz. Let us define <math|\<phi\><around|(|t|)>=max <around|(|0,1-t|)>>. Then, we have
+
+  <\align*>
+    <tformat|<table|<row|<cell|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>>|<cell|=<E><rsub|\<sigma\>>*sup<rsub|h\<in\>\<cal-H\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around|(|y<rsub|i>*h<around|(|x<rsub|i>|)>|)>>>|<row|<cell|>|<cell|\<leq\><E><rsub|\<sigma\>>*sup<rsub|h\<in\>\<cal-H\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*y<rsub|i>*h<around|(|x<rsub|i>|)>>>|<row|<cell|>|<cell|=<E><rsub|\<sigma\>>*sup<rsub|h\<in\>\<cal-H\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*h<around|(|x<rsub|i>|)>>>|<row|<cell|>|<cell|=\<cal-R\><around|(|\<cal-H\>|)>>>>>
+  </align*>
+
+  where the inequality holds true because <math|\<cal-F\>=\<phi\>\<circ\>\<cal-H\><rprime|'>> and by Talagrand, we have
+
+  <\equation*>
+    \<cal-R\><rsub|s><around|(|\<cal-F\>|)>\<leq\>k*\<cal-R\><rsub|s><around|(|\<cal-H\><rprime|'>|)>
+  </equation*>
+
+  where <math|\<cal-H\><rprime|'>=<around|{|z\<mapsto\>y*h<around|(|x|)>:h\<in\>\<cal-H\>|}>>. Since hinge loss is 1-lipschitz, <math|k=1>.
+
+  In the third step of the derivation, we can remove <math|y<rsub|i>> because <math|\<sigma\><rsub|i>> and <math|\<sigma\><rsub|i>*y<rsub|i>> come from the same distribution.
+
+  <subsection|Binary Loss>
+
+  Since binary loss is not Lipschitz, we use margin theory to upper bound the binary loss. We define the following <math|\<gamma\>>-margin loss for <math|\<gamma\>\<gtr\>0>
+
+  <\equation*>
+    \<ell\><rsub|\<gamma\>><around|(|t|)>=<choice|<tformat|<table|<row|<cell|0,>|<cell|<text|if >t\<geq\>\<gamma\>>>|<row|<cell|1,>|<cell|<text|if >t\<leq\>0>>|<row|<cell|1-<frac|t|\<gamma\>>,>|<cell|<text|otherwise>>>>>>
+  </equation*>
+
+  Also let
+
+  <\equation*>
+    \<ell\><rsub|\<gamma\>><around|(|<around|(|x,y|)>,h|)>=\<ell\><rsub|\<gamma\>>*<around|(|y*h<around|(|x|)>|)>
+  </equation*>
+
+  <\equation*>
+    \<cal-F\><rsub|\<gamma\>>=<around|{|<around|(|x,y|)>\<mapsto\>\<ell\><rsub|\<gamma\>>*<around|(|y*h<around|(|x|)>|)>|}>
+  </equation*>
+
+  with <math|L<rsub|\<gamma\>>> and <math|<wide|L|^><rsub|\<gamma\>>> defined accordingly.
+
+  We desire to give an upper bound on the expected binary loss. We give this bound by first giving bounds for the following three terms: <math|L<around|(|h|)>>, <math|<wide|L|^><rsub|\<gamma\>><around|(|h|)>> and <math|<around|\||<wide|L|^><rsub|\<gamma\>><around|(|h|)>-L<rsub|\<gamma\>><around|(|h|)>|\|>>.
+
+  Firstly, notice that <math|\<ell\><rsub|\<gamma\>>> upper-bounds the binary loss as shown below:
+
+  <\equation>
+    <label|eq:14>L<around|(|h|)>=<E><around*|[|<with|math-font-family|bf|1>*<around*|[|y*h<around|(|x|)>\<less\>0|]>|]>\<leq\><E><around*|[|l<rsub|\<gamma\>><around|(|<around|(|x,y|)>,h|)>|]>=L<rsub|\<gamma\>><around|(|h|)>
+  </equation>
+
+  Secondly, we bound <math|<wide|L|^><rsub|\<gamma\>><around|(|h|)>> by the training loss w.r.t a margin. Intuitively, the training loss w.r.t. a margin means that a point is considered to be classified wrongly (<math|\<ell\>=1>) even if it is on the correct side of the decision boundary if the point is within <math|\<gamma\>> of the margin.
+
+  <\equation>
+    <label|eq:15><wide|L|^><rsub|\<gamma\>><around|(|h|)>=<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<ell\><rsub|\<gamma\>>*<around|(|y<rsub|i>*h<around|(|x<rsub|i>|)>|)>\<leq\><frac|1|n>*<big|sum><rsub|i=1><rsup|n><with|math-font-family|bf|1>*<around*|[|y<rsub|i>*h<around|(|x<rsub|i>|)>\<leq\>\<gamma\>|]>
+  </equation>
+
+  Lastly, we bound the generalization error of <math|\<gamma\>>-margin loss: w.p <math|\<ge\>1-\<delta\>>,
+
+  <\align*>
+    <tformat|<table|<row|<cell|\<forall\>h,<nbsp><around*|\||<wide|L|^><rsub|\<gamma\>><around|(|h|)>-L<rsub|\<gamma\>><around|(|h|)>|\|>>|<cell|\<lesssim\>\<cal-R\><rsub|S><around|(|\<cal-F\><rsub|\<gamma\>>|)>+<sqrt|<frac|log <around|(|2/\<delta\>|)>|n>>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<lesssim\><frac|1|\<gamma\>>*\<cal-R\><rsub|S><around|(|\<cal-H\>|)>+<sqrt|<frac|log <around|(|2/\<delta\>|)>|n>>>|<cell|>|<cell|<text|by Talagrand's Lemma>>>>>
+  </align*>
+
+  In particular, this implies the following:
+
+  <\equation>
+    <label|eq:16>L<rsub|\<gamma\>><around|(|h|)>\<lesssim\><wide|L|^><rsub|\<gamma\>><around|(|h|)>+<frac|1|\<gamma\>>*\<cal-R\><rsub|S><around|(|\<cal-H\>|)>+<sqrt|<frac|log <around|(|2/\<delta\>|)>|n>>
+  </equation>
+
+  Combining inequalities <eqref|eq:14>, <eqref|eq:15> and <eqref|eq:16>, we obtain:
+
+  <\equation>
+    L<around|(|h|)>\<le\><wide|L|^><rsub|\<gamma\>><around|(|h|)>+O<around*|(|<frac|\<cal-R\><rsub|S><around|(|\<cal-H\>|)>|\<gamma\>>+<sqrt|<frac|log <around|(|2/\<delta\>|)>|n>>|)>
+  </equation>
+
+  Notice that the above inequality suggests a tradeoff in the choice of <math|\<gamma\>>. For a large <math|\<gamma\>>, the training loss w.r.t. a margin increases but the term on the right decreases and vice versa.
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-2|<tuple|2|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-3|<tuple|3|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-4|<tuple|4|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-5|<tuple|5|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-6|<tuple|6|5|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-7|<tuple|7|5|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-8|<tuple|7.1|5|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-9|<tuple|7.2|6|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:1|<tuple|1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:10|<tuple|10|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:14|<tuple|15|6|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:15|<tuple|16|6|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:16|<tuple|17|6|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:3|<tuple|3|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|theorem:concentration|<tuple|2|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Preliminaries> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>High Probability Bounds> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Bounding the excess risk> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|5<space|2spc>Geometric Viewpoint of Rademacher Complexity> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|6<space|2spc>Talagrand's Lemma> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|7<space|2spc>Moving from <with|mode|<quote|math>|\<cal-R\><rsub|s><around|(|\<cal-F\>|)>*<with|mode|<quote|text>|to >\<cal-R\><rsub|s><around|(|\<cal-H\>|)>>> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-7><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|7.1<space|2spc>Hinge Loss <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-8>>
+
+      <with|par-left|<quote|1tab>|7.2<space|2spc>Binary Loss <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-9>>
+    </associate>
+  </collection>
+</auxiliary>

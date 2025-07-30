@@ -1,0 +1,298 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|E|<macro|<with|font|Bbb|E>>>
+
+    <assign|defn|<macro|\<triangleq\>>>
+
+    <assign|Var|<macro|<with|font-family|rm|Var>>>
+
+    <assign|iid|<\macro>
+      <above|\<thicksim\>|<text|i.i.d.>>
+    </macro>>
+
+    <\new-theorem|claim>
+      Claim
+    </new-theorem>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  Lecturer: Tengyu Ma <htab|0pt>Lecture #1
+
+  Scribe: Zach Izzo <htab|0pt>September 24, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  In this lecture we delineate a mathematical framework for supervised learning. We focus on regression problems and define the notion of the loss/risk associated with a model. We then analyze a particular loss function (the squared loss) in a general setting, then specialize our result to the case of linear models. We next define the notion of parameterized families of hypotheses and the maximum likelihood estimate, and we conclude with an asymptotic result relating the training MLE to the true maximum likelihood parameter.
+
+  <assign|cX|<macro|\<cal-X\>>><assign|cY|<macro|\<cal-Y\>>><section|Formulation of supervised learning>
+
+  We begin by constructing a mathematical framework for prediction problems. Our framework consists of the following elements:
+
+  <\enumerate>
+    <item>A space of possible data points <math|<cX>>.
+
+    <item>A space of possible labels <math|<cY>>.
+
+    <item>A joint probability distribution <math|P> on <math|<cX>\<times\><cY>>. We assume that our training data consists of <math|n> points
+
+    <\equation*>
+      <around|(|x<rsup|<around|(|1|)>>,y<rsup|<around|(|1|)>>|)>,<space|0.22em>\<ldots\>,<space|0.22em><around|(|x<rsup|<around|(|n|)>>,y<rsup|<around|(|n|)>>|)><space|0.22em><iid>P
+    </equation*>
+
+    each drawn independently from <math|P>.
+
+    <item>A prediction function/model <math|f:<cX>\<rightarrow\><cY>>.
+
+    <item>A loss function <math|\<ell\>:<cY>\<times\><cY>\<rightarrow\>\<bbb-R\>>. We will usually assume that <math|\<ell\>> is bounded below by some constant, typically <math|0>.
+  </enumerate>
+
+  Given the prediction function <math|f> and the loss function <math|\<ell\>>, the loss of an example is <math|\<ell\><around|(|f<around|(|x|)>,y|)>>. We can then define the <with|font-shape|italic|expected risk> (or <with|font-shape|italic|expected loss>, or <with|font-shape|italic|population risk>)
+
+  <\equation*>
+    L<around|(|f|)><defn><E><rsub|<around|(|x,y|)>\<sim\>P><around|[|\<ell\><around|(|f<around|(|x|)>,y|)>|]>.
+  </equation*>
+
+  Our goal will be to obtain a small expected loss. Often it will be infeasible to consider all possible models <math|f>, so we may restrict ourselves to a certain family of hypotheses <math|\<cal-F\>>. In this case, we define the <with|font-shape|italic|excess risk> of a model <math|f> as
+
+  <\equation*>
+    L<around|(|f|)>-inf<rsub|g\<in\>\<cal-F\>> L<around|(|g|)>.
+  </equation*>
+
+  This gives us a measure of how well our model fits the data relative to the best we can hope to do within our set of options <math|\<cal-F\>>.
+
+  Within this framework, there are two main types of problems we will consider: <with|font-shape|italic|regression> problems, where the set of labels is <math|<cY>=\<bbb-R\>>; and <with|font-shape|italic|classification> problems, where the set of labels is some finite set <math|<cY>=<around|{|1,\<ldots\>,k|}>>. We will focus on regression problems in this lecture.
+
+  <section|Regression problems and squared loss>
+
+  We consider the regression problem of predicting <math|y> given <math|x>. We take as our loss function the <with|font-shape|italic|squared loss>
+
+  <\equation*>
+    \<ell\><around|(|<wide|y|^>,y|)>=<around|(|<wide|y|^>-y|)><rsup|2>,<space|.5in>L<around|(|f|)>=<E><rsub|<around|(|x,y|)>\<sim\>P><around|[|<around|(|f<around|(|x|)>-y|)><rsup|2>|]>.
+  </equation*>
+
+  In this setting, we can decompose the risk in a very informative way.
+
+  <\lemma>
+    [Decomposition of loss]<label|decomp>Under the squared loss, we have the decomposition
+
+    <\equation*>
+      L<around|(|f|)>=<E><rsub|x\<sim\>P<rsub|x>><around|[|<around|(|f<around|(|x|)>-<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>|)><rsup|2>|]>+<E><rsub|x\<sim\>P<rsub|x>><around|[|<Var><around|(|y<space|0.22em>\|<space|0.22em>x|)>|]>
+    </equation*>
+
+    where <math|P<rsub|x>> is the marginal distribution of <math|x>.
+  </lemma>
+
+  The second term in this expansion is the intrisic variable of the label; it gives a lower bound on the loss we can achieve. Since the first term in the decomposition is nonnegative, it is an immediate corrolary that the optimal model is <math|f<around|(|x|)>=<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>>.
+
+  In order to prove Lemma 1, we make use of the following claim.
+
+  <\claim>
+    <label|claim:variance>If <math|Z> is a random variable and <math|a> is a constant, then
+
+    <\equation*>
+      <E><around|[|<around|(|Z-a|)><rsup|2>|]>=<around|(|<E><around|[|Z|]>-a|)><rsup|2>+<Var><around|(|Z|)>.
+    </equation*>
+  </claim>
+
+  \ The proof of this claim is left as an exercise on HW 0. We are now ready to prove Lemma 1.
+
+  We have
+
+  <\align*>
+    <tformat|<table|<row|<cell|L<around|(|f|)>>|<cell|=<E><around|[|<around|(|f<around|(|x|)>-y|)><rsup|2>|]>>|<cell|>>|<row|<cell|>|<cell|=<E><rsub|x\<sim\>P<rsub|x>><around|[|<E><rsub|P<rsub|y<space|0.27em>\|<space|0.27em>x>><around|[|<around|(|f<around|(|x|)>-y|)><rsup|2><space|0.22em>\|<space|0.22em>x|]>|]>>|<cell|<with|math-font-family|rm|<around|(|Law<nbsp> of<nbsp> total<nbsp> expectation|)>>>>|<row|<cell|>|<cell|=<E><rsub|x\<sim\>P<rsub|x>><around|[|<around|(|f<around|(|x|)>-<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>|)><rsup|2>+<Var><around|(|y<space|0.22em>\|<space|0.22em>x|)>|]>.>|<cell|<with|math-font-family|rm|<around|(|Claim<nbsp> <reference|claim:variance>|)>>>>>>
+  </align*>
+
+  Note that Claim <reference|claim:variance> holds in the third equation since <math|f<around|(|x|)>> is a constant when we have conditioned on <math|x>. The desired result follows from linearity of expectation.
+
+  Lemma <reference|decomp> gives us a general lower bound on risk under squared loss. If we impose more structure on the set of hypotheses <math|\<cal-F\>> from which we can select <math|f>, we can gain more information on the risk.
+
+  <section|Linear regression under squared loss>
+
+  A commonly used choice of hypotheses is the set of linear functions:
+
+  <\equation*>
+    \<cal-F\>=<around|{|f:\<bbb-R\><rsup|d>\<rightarrow\>\<bbb-R\><space|0.22em>\|<space|0.22em>f<around|(|x|)>=w<rsup|\<top\>>*x,<space|0.22em>w\<in\>\<bbb-R\><rsup|d>|}>.
+  </equation*>
+
+  For <math|f\<in\>\<cal-F\>>, we then have
+
+  <\equation*>
+    L<around|(|f|)>=L<around|(|w|)>=<E><around|[|<around|(|w<rsup|\<top\>>*x-y|)><rsup|2>|]>.
+  </equation*>
+
+  Henceforth, we will denote <math|w<rsup|\<ast\>>\<in\><math-up|argmin><rsub|w\<in\>\<bbb-R\><rsup|d>>L<around|(|w|)>> and <math|<wide|w|^>> will denote a model learned from training data.
+
+  One may ask why we have only allowed linear functions with <math|0> instead of allowing a nonzero intercept. Actually, the framework we have outlined above is enough to accomodate nonzero intercepts. If we wish to analyze the function <math|w<rsup|\<top\>>*x+b>, we can simply set <math|<wide|x|~>=<around|(|x,1|)>> and <math|<wide|w|~>=<around|(|w,b|)>>. Then <math|<wide|w|~><rsup|\<top\>>*<wide|x|~>=w<rsup|\<top\>>*x+b> and we have reduced to the case of <math|0> intercept.
+
+  When we restrict to linear models, we can further decompose the risk under squared loss.
+
+  <\lemma>
+    <label|lin>With <math|w<rsup|\<ast\>>\<in\><math-up|argmin><rsub|w\<in\>\<bbb-R\><rsup|d>>L<around|(|w|)>>, we have
+
+    <\equation>
+      <label|decomp2>L<around|(|<wide|w|^>|)>=<E><rsub|x><around|[|<Var><around|(|y<space|0.22em>\|<space|0.22em>x|)>|]>+<E><rsub|x><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)><rsup|2>|]>+<E><rsub|x><around|[|<around|(|w<rsup|\<ast\>\<top\>>*x-<wide|w|^><rsup|\<top\>>*x|)><rsup|2>|]>.
+    </equation>
+  </lemma>
+
+  The second term in equation (<reference|decomp2>) can be thought of as the approximation error incurred by linear models. The third term can be interpreted as the estimation error we incur from having only a finite sample.
+
+  <\proof>
+    Define <math|g<around|(|<wide|w|^>|)><defn><E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-<wide|w|^><rsup|\<top\>>*x|)><rsup|2>|]>>. By Lemma <reference|decomp>,
+
+    <\equation>
+      <label|lem1>L<around|(|<wide|w|^>|)>=<E><around|[|<Var><around|(|y<space|0.22em>\|<space|0.22em>x|)>|]>+g<around|(|<wide|w|^>|)>.
+    </equation>
+
+    Observe that since <math|w<rsup|\<ast\>>\<in\><math-up|argmin>L<around|(|w|)>>, <math|\<nabla\>*L<around|(|w<rsup|\<ast\>>|)>=0>. Furthermore, since <math|<E><rsub|x><around|[|<Var><around|(|y<space|0.22em>\|<space|0.22em>x|)>|]>> is a constant with respect to <math|w>, we have
+
+    <\align*>
+      <tformat|<table|<row|<cell|\<nabla\>*L<around|(|w|)>>|<cell|=\<nabla\>*g<around|(|w|)>>>|<row|<cell|>|<cell|=<E><around|[|\<nabla\><rsub|w>*<around|(|<E><around|(|y<space|0.22em>\|<space|0.22em>x|)>-w<rsup|\<top\>>*x|)><rsup|2>|]>>>|<row|<cell|>|<cell|=2<E><around|[|<around|(|<E><around|(|y<space|0.22em>\|<space|0.22em>x|)>-w<rsup|\<top\>>*x|)>*x|]>.>>>>
+    </align*>
+
+    Since <math|\<nabla\>*L<around|(|w<rsup|\<ast\>>|)>=0> we have
+
+    <\equation>
+      <label|vanish><E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)>*x|]>=0.
+    </equation>
+
+    Next, we expand:
+
+    <\align*>
+      <tformat|<table|<row|<cell|g<around|(|<wide|w|^>|)>>|<cell|=<E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-<wide|w|^><rsup|\<top\>>*x|)><rsup|2>|]>>>|<row|<cell|>|<cell|=<E><around|[|<around|(|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)>-<around|(|<wide|w|^><rsup|\<top\>>*x-w<rsup|\<ast\>\<top\>>*x|)>|)><rsup|2>|]>>>|<row|<cell|>|<cell|=<E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)><rsup|2>+<around|(|<wide|w|^><rsup|\<top\>>*x-w<rsup|\<ast\>\<top\>>*x|)><rsup|2>|]>>>|<row|<cell|>|<cell|<space|.25in>-2<E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)>*<around|(|<wide|w|^><rsup|\<top\>>*x-w<rsup|\<ast\>\<top\>>*x|)>|]>.>>>>
+    </align*>
+
+    Finally, observe that
+
+    <\equation*>
+      <E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)>*<around|(|<wide|w|^><rsup|\<top\>>*x-w<rsup|\<ast\>\<top\>>*x|)>|]>=<around|(|<wide|w|^><rsup|\<top\>>-w<rsup|\<ast\>\<top\>>|)><E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)>*x|]>.
+    </equation*>
+
+    By equation (<reference|vanish>), this quantity vanishes and it follows that
+
+    <\equation>
+      <label|g>g<around|(|<wide|w|^>|)>=<E><around|[|<around|(|<E><around|[|y<space|0.22em>\|<space|0.22em>x|]>-w<rsup|\<ast\>\<top\>>*x|)><rsup|2>|]>+<E><around|[|<around|(|<wide|w|^><rsup|\<top\>>*x-w<rsup|\<ast\>\<top\>>*x|)><rsup|2>|]>.
+    </equation>
+
+    Combining equations (<reference|lem1>) and (<reference|g>) gives the desired result.
+  </proof>
+
+  <section|Parameterized families of hypotheses>
+
+  Linear models are one type of <with|font-shape|italic|parameterized family> of hypotheses. In general, a parameterized family is given by a parameter space <math|\<Theta\>>. For each <math|\<theta\>\<in\>\<Theta\>> there is a hypothesis <math|f<rsub|\<theta\>><around|(|x|)>>, sometimes written <math|f<around|(|\<theta\>;x|)>>. In this case we may write the loss function as
+
+  <\equation*>
+    \<ell\><around|(|f<rsub|\<theta\>><around|(|x|)>,y|)>=\<ell\><around|(|<around|(|x,y|)>,\<theta\>|)>.
+  </equation*>
+
+  In the special case of linear functions, our parameter space is <math|\<Theta\>=\<bbb-R\><rsup|d>> and for <math|\<theta\>\<in\>\<Theta\>> we have <math|f<rsub|\<theta\>><around|(|x|)>=\<theta\><rsup|\<top\>>*x>.
+
+  <subsection|Well-specified case and maximum likelihood>
+
+  In the well-specified case, <math|P<rsub|\<theta\>><around|(|y<space|0.22em>\|<space|0.22em>x|)>> is a family of distributions parameterized by <math|\<theta\>\<in\>\<Theta\>>, and <math|y<space|0.22em>\|<space|0.22em>x\<sim\>P<rsub|\<theta\><rsup|\<ast\>>><around|(|y<space|0.22em>\|<space|0.22em>x|)>> is distributed according to some ground truth parameter <math|\<theta\><rsup|\<ast\>>>. We define the <with|font-shape|italic|maximum likelihood> loss function by
+
+  <\equation*>
+    \<ell\><around|(|<around|(|x,y|)>,\<theta\>|)>=-log P<rsub|\<theta\>><around|(|y<space|0.22em>\|<space|0.22em>x|)>,
+  </equation*>
+
+  so that minimizing the loss function is equivalent to maximizing the likelihood of the data.
+
+  For example, suppose that <math|y<space|0.22em>\|<space|0.22em>x> is Gaussian distributed with mean <math|\<theta\><rsup|\<ast\>\<top\>>*x> and variance <math|1>, i.e. <math|y<space|0.22em>\|<space|0.22em>x\<sim\>N<around|(|\<theta\><rsup|\<ast\>\<top\>>*x,1|)>>. The likelihood is then
+
+  <\align*>
+    <tformat|<table|<row|<cell|\<ell\><around|(|<around|(|x,y|)>,\<theta\>|)>>|<cell|=-log P<rsub|\<theta\>><around|(|y<space|0.22em>\|<space|0.22em>x|)>>>|<row|<cell|>|<cell|=-log exp <around*|(|-<frac|<around|(|y-\<theta\><rsup|\<top\>>*x|)><rsup|2>|2>|)>+c>>|<row|<cell|>|<cell|=<frac|<around|(|y-\<theta\><rsup|\<top\>>*x|)><rsup|2>|2>+c>>>>
+  </align*>
+
+  where <math|c> is the log of the normalizing constant. This computation shows that in the Gaussian setting, minimizing the squared loss actually recovers the MLE.
+
+  <section|Training loss>
+
+  Often we do not know the true underlying distribution <math|P> with which to compute the expected loss. In these cases we need to use an approximation based on the data we do have. This motivates our definition of the <with|font-shape|italic|training loss>
+
+  <\equation*>
+    <wide|L|^><around|(|\<theta\>|)><defn><frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<ell\><around|(|<around|(|x<rsup|<around|(|i|)>>,y<rsup|<around|(|i|)>>|)>,\<theta\>|)>.
+  </equation*>
+
+  In the special case of maximum likelihood, we have <math|<wide|L|^><around|(|\<theta\>|)>=-<frac|1|n>*<big|sum><rsub|i=1><rsup|n>log p<rsub|\<theta\>><around|(|y<rsup|<around|(|i|)>><space|0.22em>\|<space|0.22em>x<rsup|<around|(|i|)>>|)>>. We define the <with|font-shape|italic|maximum likelihood estimator>
+
+  <\equation*>
+    <wide|\<theta\>|^><rsub|<math-up|MLE>>\<in\><math-up|argmin><rsub|\<theta\>\<in\>\<Theta\>><wide|L|^><around|(|\<theta\>|)>.
+  </equation*>
+
+  This approximation is “good" in the sense that as <math|n\<rightarrow\>\<infty\>>, the minimizer of the training loss <math|<wide|\<theta\>|^><rsub|<math-up|MLE>>> approaches the true maximum likelihood parameter <math|\<theta\><rsup|\<ast\>>>. The following theorem quantifies this fact.
+
+  <\theorem>
+    [Asymptotic of MLE]<label|mle> Assume <math|\<nabla\><rsup|2>*L<around|(|\<theta\><rsup|\<ast\>>|)>> is full rank. Let <math|<wide|\<theta\>|^>=<wide|\<theta\>|^><rsub|<math-up|MLE>>> and
+
+    <\equation*>
+      Q<defn><E><rsub|<around|(|x,y|)>\<sim\>P>[\<nabla\><rsub|\<theta\>><around|(|log p<rsub|\<theta\>><around|(|y<space|0.22em>\|<space|0.22em>x|)>|)><around|(|\<theta\><rsup|\<ast\>>|)>*\<nabla\><rsub|\<theta\>><around|(|log p<rsub|\<theta\>><around|(|y<space|0.22em>\|<space|0.22em>x|)><around|(|\<theta\><rsup|\<ast\>>|)><rsup|\<top\>>|]>.
+    </equation*>
+
+    Assuming that <math|<wide|\<theta\>|^>=<wide|\<theta\>|^><rsub|n><above|\<rightarrow\>|<with|font-size|0.59|p>>\<theta\><rsup|\<star\>>> (i.e. consistency) and under appropriate regularity conditions,
+
+    <\equation*>
+      <sqrt|n>*<around|(|<wide|\<theta\>|^>-\<theta\><rsup|\<ast\>>|)><above|\<rightarrow\>|<with|font-size|0.59|d>>N<around|(|0,Q<rsup|-1>|)>*<text|<with|font-shape|right|and >>n*<around|(|L<around|(|<wide|\<theta\>|^>|)>-L<around|(|\<theta\><rsup|\<ast\>>|)>|)><above|\<rightarrow\>|<with|font-size|0.59|d>><frac|1|2>*\<chi\><rsup|2><around|(|p|)>.
+    </equation*>
+
+    as <math|n\<rightarrow\>\<infty\>>, where <math|p> is the dimension of <math|\<theta\>> and <math|\<chi\><rsup|2><around|(|p|)>> is the distribution of the sum of the squares of <math|p> i.i.d. standard Gaussian random variables.
+  </theorem>
+
+  <render-remark|The matrix <math|Q> referenced in Theorem <reference|mle> is known as the <with|font-shape|italic|Fisher information matrix>.>
+
+  <\corollary>
+    The first result of Theorem <reference|mle> implies that as <math|n\<rightarrow\>\<infty\>>, <math|<wide|\<theta\>|^>-\<theta\><rsup|\<ast\>>\<rightarrow\>0>. The second result implies that <math|L<around|(|<wide|\<theta\>|^>|)>-L<around|(|\<theta\><rsup|\<ast\>>|)>\<approx\>p/2*n> since <math|<E><around|[|Z|]>\<approx\>p> when <math|Z\<sim\>\<chi\><rsup|2><around|(|p|)>>.
+  </corollary>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-2|<tuple|2|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-3|<tuple|3|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-4|<tuple|4|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-5|<tuple|5|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-6|<tuple|5.1|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-7|<tuple|6|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|claim:variance|<tuple|1|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|decomp|<tuple|1|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|decomp2|<tuple|1|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|g|<tuple|4|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|lem1|<tuple|2|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|lin|<tuple|2|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|mle|<tuple|1|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|vanish|<tuple|3|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Formulation of supervised learning> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Regression problems and squared loss> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Linear regression under squared loss> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|5<space|2spc>Parameterized families of hypotheses> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|5.1<space|2spc>Well-specified case and maximum likelihood <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6>>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|6<space|2spc>Training loss> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-7><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>

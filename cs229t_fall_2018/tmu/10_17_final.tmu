@@ -1,0 +1,345 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|enskip|<macro|<space|1em>>>
+
+    <assign|HH|<macro|\<cal-H\>>>
+
+    <assign|RR|<macro|\<cal-R\>>>
+
+    <assign|IR|<macro|\<bbb-R\>>>
+
+    <assign|IE|<macro|\<bbb-E\>>>
+
+    <assign|exu|<macro|var1|var2|\<bbb-E\><rsub|<arg|var1>><around*|[|<arg|var2>|]>>>
+
+    <assign|E|<macro|<with|font|Bbb|E>>>
+
+    <assign|qty|<macro|>>
+
+    <assign|abs|<macro|var|<around*|\||<arg|var>|\|>>>
+
+    <assign|ex|<macro|<with|font|Bbb|E>>>
+
+    <assign|Z|<macro|<with|font|Bbb|Z>>>
+
+    <assign|pp|<macro|<with|font|Bbb|P>>>
+
+    <assign|R|<macro|<with|font|Bbb|R>>>
+
+    <assign|normt|<macro|var|<around*|\<\|\|\>|<arg|var>|\<\|\|\>><rsub|2>>>
+
+    <assign|norm|<macro|var|<around*|\<\|\|\>|<arg|var>|\<\|\|\>>>>
+
+    <assign|real|<macro|<with|font|Bbb|R>>>
+
+    <assign|reals|<macro|<with|font|Bbb|R>>>
+
+    <assign|gotod|<above|\<longrightarrow\>|d>>
+
+    <assign|argmin|<macro|arg min>>
+
+    <assign|argmax|<macro|arg max>>
+
+    <assign|eps|<\macro>
+      varepsilon
+    </macro>>
+
+    <assign|expt|<macro|<with|font-series|bold|E>>>
+
+    <assign|defn|<macro|\<triangleq\>>>
+
+    <assign|eqd|<above|=|d>>
+
+    <assign|Var|<macro|<with|font-family|rm|Var>>>
+
+    <assign|iid|<\macro>
+      <above|\<thicksim\>|<text|i.i.d.>>
+    </macro>>
+
+    <\new-theorem|claim>
+      Claim
+    </new-theorem>
+
+    <new-counter|subfigure>
+
+    <quasi|<assign|inc-figure|<\macro>
+      <compound|<unquote|<value|inc-figure>>><reset-subfigure>
+    </macro>>>
+
+    \;
+
+    <assign|render-sub-figure|<macro|name|fig|cap|<tabular*|<tformat|<style-with|src-compact|all|<cwith|1|-1|1|-1|cell-lsep|0spc>>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<cwith|2|2|1|1|cell-height|0.5fn>|<twith|table-valign|B>|<cwith|3|3|1|1|cell-hyphen|t>|<twith|table-hmode|min>|<twith|table-width|1par>|<table|<row|<cell|<resize|<arg|fig>|<minus|1l|2fn>||<plus|1r|2fn>|>>>|<row|<cell|>>|<row|<\cell>
+      <small|<\surround|<figure-name|<arg|name>>|>
+        <arg|cap>
+      </surround>>
+    </cell>>>>>>>
+
+    <assign|subfigure|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigure*|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigures|<\macro|fig>
+      <padded-normal|1fn|1fn|<tabular*|<tformat|<twith|table-width|1par>|<twith|table-hmode|min>|<cwith|1|1|1|1|cell-hyphen|t>|<cwith|1|-1|1|-1|cell-lsep|0spc>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<table|<row|<\cell>
+        <with|par-mode|center|par-line-sep|0.5fn|<arg|fig>>
+      </cell>>>>>>
+    </macro>>
+
+    <assign|multi-figure|<\macro|figa|figb|morefig|capa|capb|maincap>
+      <\big-figure>
+        <\subfigures>
+          <subfigure|<arg|figa>|<arg|capa>><subfigure|<arg|figb>|<arg|capb>><arg|morefig>
+        </subfigures>
+      </big-figure|<arg|maincap>>
+    </macro>>
+
+    <assign|proof-text|<macro|<localize|Proof>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture #8<next-line>Scribe: Sina Semnani <htab|0pt>October 17, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  In the last session we introduced an interesting phenomenon that occures during the training of a two-layer feed-forward neural network and attempted to explain it using Rademacher complexity. Empirically, we observe that increasing the number of neurons in the hidden layer of such networks (i.e. increasing the over-parametrization) reduces the generalization error. We also proved a bound for Rademacher complexity of two-layer neural netwroks that grew with <math|m> (number of hidden neurons).
+
+  In this session we will prove a stronger bound that will not scale with <math|m>. We also apply this bound and discuss how this bound can be useful.<footnote|For more details and additional proofs see <cite|Wei2018>.>
+
+  <section|Stronger bound for Rademacher complexity>
+
+  First, let us set up a few notations. Let <math|\<Theta\>=<around*|(|w,U|)>> denote the parameters of the neural network where <math|U\<in\><IR><rsup|m\<times\>d>> and <math|w\<in\><IR><rsup|m>> are the first and second layer weights. <math|x<rsub|i>\<in\><IR><rsup|d>> and <math|y<rsub|i>\<in\>> for <math|i\<in\><around*|[|n|]>> are the input data and labels. In this section we only consider the binary classification problem.
+
+  The activation function is defined as
+
+  <\equation*>
+    \<phi\><around*|(|x|)>=<math-up|ReLU><around*|(|x|)>=max
+  </equation*>
+
+  Given parameters <math|\<Theta\>>, the neural network computes the function
+
+  <\equation*>
+    f<rsub|\<Theta\>><around*|(|x|)>=<big|sum><rsub|j=1><rsup|m>w<rsub|j>*\<phi\>*<around*|(|u<rsub|j><rsup|T>*x|)>
+  </equation*>
+
+  where <math|u<rsub|j><rsup|T>> is the <math|j>th row of matrix <math|U>.
+
+  Define
+
+  <\equation*>
+    <HH><rprime|'>\<triangleq\><around*|{|f<rsub|\<Theta\>>:<normt|w>\<leq\>B<rprime|'><rsub|2>,<normt|u<rsub|j>>\<leq\>B<rsub|2> \<forall\>j=1,\<ldots\>,m|}>
+  </equation*>
+
+  In the last lecture we proved that if <math|<normt|x<rsub|i>>\<leq\>C>, then:
+
+  <\equation>
+    <label|weakbound><RR><rsub|S><around|(|<HH><rprime|'>|)>=<frac|2*B<rsub|2>*B<rprime|'><rsub|2>*C<sqrt|m>|<sqrt|n>>
+  </equation>
+
+  <\theorem>
+    <label|bound>Define <math|B*<around|(|w,U|)>\<triangleq\><big|sum><rsub|j=1><rsup|m><abs|w<rsub|j>><normt|u<rsub|j>>> and <math|<HH>\<triangleq\><around|{|f<rsub|\<Theta\>>:B*<around|(|w,U|)>\<leq\>B<rsub|1>|}>>. If <math|<normt|x<rsub|i>>\<leq\>C> then
+
+    <\equation>
+      <label|strongbound><RR><rsub|S><around|(|<HH>|)>\<leq\><frac|2*B<rsub|1>*C|<sqrt|n>>
+    </equation>
+  </theorem>
+
+  Note that this expression might still implicitly depend on <math|m> since <math|B<rsub|1>> can increase with <math|m>. We will address this issue later by showing that dividing by <math|\<gamma\>> cancels out the effect of <math|m>.
+
+  When using bound <reference|strongbound> in practice, we calculate <math|B*<around|(|w,U|)>> after the neural network is trained, and plug in <math|B<rsub|1>=B*<around|(|w,U|)>> to get the upper bound. Similarly, for bound <reference|weakbound> we plug in <math|B<rsub|2>> and <math|B<rsub|2><rprime|'>>. In this sense, for every fixed, trained neural network, bound <reference|strongbound> is at least as strong as bound <reference|weakbound>. The following inequalities justify this statement:
+
+  <\align*>
+    <tformat|<table|<row|<cell|B<rsub|1>=B*<around*|(|w,U|)>>|<cell|=<big|sum><rsub|j=1><rsup|m><abs|w<rsub|j>><normt|u<rsub|j>>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\><sqrt|<around*|(|<big|sum><rsub|i=1><rsup|m>w<rsub|j><rsup|2>|)><around*|(|<big|sum><rsub|i=1><rsup|m><normt|u<rsub|j>><rsup|2>|)>>>|<cell|>|<cell|<text|Cauchy–Schwarz inequality>>>|<row|<cell|>|<cell|\<leq\><normt|w><sqrt|m> <below|max|j><normt|u<rsub|j>>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\>B<rprime|'><rsub|2>*B<rsub|2>*<sqrt|m>>|<cell|>|<cell|>>>>
+  </align*>
+
+  Therefore
+
+  <\equation*>
+    <frac|2*B<rsub|1>*C|<sqrt|n>>\<leq\><frac|2*B<rsub|2>*B<rsub|2><rprime|'>*C<sqrt|m>|<sqrt|n>>.
+  </equation*>
+
+  Using Theorem <reference|bound>, we can prove a generalization bound with the following form:
+
+  <\equation*>
+    L<rsub|\<gamma\>><around|(|h|)>\<lesssim\><wide|L|^><rsub|\<gamma\>><around|(|h|)>+<frac|<RR><rsub|S><around|(|<HH>|)>|\<gamma\>>+<sqrt|<frac|log <around|(|<frac|2|\<delta\>>|)>|n>>
+  </equation*>
+
+  <\theorem>
+    Fix <math|B<rsub|1>> and <math|\<gamma\>\<gtr\>0> and define <math|<HH><rsub|B<rsub|1>>\<triangleq\><around|{|f<rsub|\<Theta\>>:B*<around|(|w,U|)>\<leq\>B<rsub|1>|}>>. Then with probability <math|\<geq\>1-\<delta\>>:
+
+    <\equation*>
+      \<forall\>h\<in\><HH><rsub|B<rsub|1>>:L<rsub|\<gamma\>><around|(|h|)>\<lesssim\><wide|L|^><rsub|\<gamma\>><around|(|h|)>+<frac|B<rsub|1>*C|\<gamma\>*<sqrt|n>>+<sqrt|<frac|log <around*|(|<frac|2|\<delta\>>|)>|n>>
+    </equation*>
+
+    We can think of <math|<frac|\<gamma\>|B<rsub|1>>> as the normalized margin.
+  </theorem>
+
+  We now prove Theorem <reference|bound>:
+
+  <\proof>
+    Define <math|<wide|u|^><rsub|j>\<triangleq\><frac|u<rsub|j>|<normt|u<rsub|j>>>> as the length-normalized <math|u<rsub|j>>.
+
+    <\align*>
+      <tformat|<table|<row|<cell|<RR><rsub|S><around|(|<HH>|)>>|<cell|=<frac|1|n><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|f<rsub|\<Theta\>>\<in\><HH>><big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<rsub|\<Theta\>><around*|(|x<rsub|i>|)>|]>>|<cell|>|<cell|<text|definition of >R<rsub|S><around|(|<HH>|)>>>|<row|<cell|>|<cell|=<frac|1|n><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|f<rsub|\<Theta\>>\<in\><HH>><big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*<big|sum><rsub|j=1><rsup|m>w<rsub|j>*\<phi\>*<around*|(|u<rsub|j><rsup|T>*x<rsub|i>|)>|]>>|<cell|>|<cell|<text|definition of >f<rsub|\<Theta\>>>>|<row|<cell|>|<cell|=<frac|1|n><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|f<rsub|\<Theta\>>\<in\><HH>><big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*<big|sum><rsub|j=1><rsup|m>w<rsub|j><normt|u<rsub|j>>\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>|]>>|<cell|>|<cell|<text|because >\<phi\>*<around|(|a*x|)>=a*\<phi\><around|(|x|)>>>|<row|<cell|>|<cell|=<frac|1|n><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|f<rsub|\<Theta\>>\<in\><HH>><big|sum><rsub|j=1><rsup|m>w<rsub|j><normt|u<rsub|j>><big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>|]>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\><frac|1|n><below|<IE>|\<sigma\><rsub|i>><around*|[|<around*|(|<below|sup|f<rsub|\<Theta\>>\<in\><HH>><big|sum><rsub|j=1><rsup|m><abs|w<rsub|j>><normt|u<rsub|j>>|)><around*|(|<below|max|1\<leq\>j\<leq\>m><abs|<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>>|)>|]>>|<cell|>|<cell|>>|<row|<cell|>|<cell|=<frac|1|n>*B<rsub|1><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|max|1\<leq\>j\<leq\>m><abs|<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>>|]>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\><frac|1|n>*B<rsub|1><below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|<normt|<wide|u|^>>=1><abs|<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>>|]>>|<cell|>|<cell|>>|<row|<cell|>|<cell|>|<cell|>|<cell|>>>>
+    </align*>
+
+    We know that
+
+    <\align*>
+      <tformat|<table|<row|<cell|<below|<IE>|\<sigma\><rsub|i>><around*|[|<below|sup|<normt|<wide|u|^>>=1><abs|<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around*|(|<wide|u|^><rsub|j><rsup|T>*x<rsub|i>|)>>|]>>|<cell|\<leq\>2*n<RR><rsub|n><around|(|\<ast\>x\<mapsto\>\<phi\>*<around|(|u<rsup|T>*x|)>:<normt|u>\<leq\>1|)>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\>2*n<RR><rsub|n><around|(|\<ast\>x\<mapsto\>u<rsup|T>*x:<normt|u>\<leq\>1|)>>|<cell|>|<cell|>>|<row|<cell|>|<cell|\<leq\>2*n<frac|C|<sqrt|n>>>|<cell|>|<cell|>>|<row|<cell|>|<cell|=2*<sqrt|n>*C>|<cell|>|<cell|>>>>
+    </align*>
+
+    The first inequality is Lemma 1 from scribe note 5 (the two sides are multiplied by <math|n>), the second inequality uses Talagrand's lemma and the fact that <math|\<phi\>> is a 1-Lipschitz function. We proved the third inequality in the previous lecture. So
+
+    <\equation*>
+      <RR><rsub|S><around|(|<HH>|)>\<leq\><frac|1|n>*B<rsub|1><below|<IE>|\<sigma\><rsub|i>><around*|[|<abs|<below|sup|<normt|<wide|u|^>>=1><big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<phi\>*<around|(|<wide|u|^><rsup|T>*x<rsub|i>|)>>|]>\<leq\><frac|2*B<rsub|1>*C|<sqrt|n>>
+    </equation*>
+  </proof>
+
+  <section|Margin-based generalization error>
+
+  Intuitively, we want to show that if we optimize loss plus a small regularization factor, normalized margin will be large, hence the generalization error will be small. In this section we prove the theorem for exponential loss instead of logistic loss since it is easier, but the results hold for logistic loss as well.
+
+  First, let us define a few notations. Define the <math|\<lambda\>>-regularized exponential loss as
+
+  <\equation*>
+    L<rsub|\<lambda\>><around|(|\<Theta\>|)>=<frac|1|n>*<big|sum><rsub|i=1><rsup|n>exp <around*|(|-y<rsub|i>*f<rsub|\<Theta\>><around|(|x<rsub|i>|)>|)>+\<lambda\><normt|w><rsup|2>+\<lambda\><norm|U><rsub|F><rsup|2>
+  </equation*>
+
+  where <math|<normt|w><rsup|2>+<norm|U><rsub|F><rsup|2>=<normt|\<Theta\>><rsup|2>>.
+
+  Let <math|\<Theta\><rsub|\<lambda\>,m>> be the global optimizer of <math|L<rsub|\<lambda\>,m>> (in a neural network with <math|m> hidden neurons).
+
+  Margin of a parameter is defined to be the following:
+
+  <\equation*>
+    \<gamma\><around|(|\<Theta\>|)>=<below|min|1\<leq\>i\<leq\>n><space|1em>y<rsub|i>*f<rsub|\<Theta\>><around|(|x<rsub|i>|)>
+  </equation*>
+
+  Note that if a neural network misclassifies some inputs, the margin can be negative.
+
+  Margin of the global optimizer is defined as
+
+  <\equation*>
+    \<gamma\><rsub|\<lambda\>,m>=\<gamma\><around*|(|<frac|\<Theta\><rsub|\<lambda\>,m>|<normt|\<Theta\><rsub|\<lambda\>,m>>>|)>
+  </equation*>
+
+  Maximum possible margin for a network with <math|m> hidden neurons is
+
+  <\equation*>
+    \<gamma\><rsup|\<ast\>,m>\<triangleq\><below|max|<normt|\<Theta\>>\<leq\>1>\<gamma\><around|(|\<Theta\>|)>
+  </equation*>
+
+  and <math|\<Theta\><rsup|\<ast\>,m>\<triangleq\><below|<argmax>|<normt|\<Theta\>>\<leq\>1><enskip>\<gamma\><around|(|\<Theta\>|)>> is the parameter that achieves that maximum.
+
+  <\lemma>
+    [homogeneity of feed-forward neural networks] <math|f<rsub|\<alpha\>*\<Theta\>><around|(|x|)>=\<alpha\><rsup|2>*f<rsub|\<Theta\>><around|(|x|)><enskip>\<forall\>\<alpha\>\<in\><IR>>.
+  </lemma>
+
+  <\proof>
+    <\equation*>
+      f<rsub|\<alpha\>*\<Theta\>><around|(|x|)>=<big|sum><rsub|j=1><rsup|m>\<alpha\>*w<rsub|j>*\<phi\>*<around*|(|\<alpha\>*u<rsub|j><rsup|T>*x|)>=<big|sum><rsub|j=1><rsup|m>\<alpha\><rsup|2>*w<rsub|j>*\<phi\>*<around*|(|u<rsub|j><rsup|T>*x|)>=\<alpha\><rsup|2>*f<rsub|\<Theta\>><around|(|x|)>
+    </equation*>
+  </proof>
+
+  <\theorem>
+    <label|gtz>Assume <math|\<gamma\><rsup|\<ast\>,m>\<gtr\>0>. Then as <math|\<lambda\>\<rightarrow\>0>, <math|\<gamma\><rsub|\<lambda\>,m>\<rightarrow\>\<gamma\><rsup|\<ast\>,m>> and <math|\<Theta\><rsub|\<lambda\>,m>\<rightarrow\>\<Theta\><rsup|\<ast\>,m>>.
+  </theorem>
+
+  <\remark>
+    <math|\<gamma\><rsup|\<ast\>,1>\<leq\>\<gamma\><rsup|\<ast\>,2>\<leq\>\<ldots\>> i.e. <math|\<gamma\><rsup|\<ast\>,m>> is non-decreasing in the hidden layer size.
+  </remark>
+
+  This is due to the fact that a network with <math|m+1> neurons in its hidden layer can simulate a network with <math|m> neurons in the hidden layer by setting all additional parameters to zero.
+
+  <\remark>
+    As we increase <math|m> (over-parametrization), the upper bound on the generalization error gets smaller (better).
+
+    <\align*>
+      <tformat|<table|<row|<cell|B<rsub|1>*<around|(|w<rsup|\<ast\>,m>,U<rsup|\<ast\>,m>|)>>|<cell|=<big|sum><rsub|j=1><rsup|m><abs|w<rsub|j><rsup|\<ast\>,m>><normt|u<rsub|j><rsup|\<ast\>,m>>>>|<row|<cell|>|<cell|\<leq\><big|sum><rsub|j=1><rsup|m><frac|1|2>*<around*|(|<abs|w<rsub|j><rsup|\<ast\>,m>><rsup|2>+<normt|u<rsub|j><rsup|\<ast\>,m>><rsup|2>|)>>>|<row|<cell|>|<cell|=<frac|1|2>*<around*|(|<normt|w<rsup|\<ast\>,m>><rsup|2>+<norm|U<rsup|\<ast\>,m>><rsub|F><rsup|2>|)>>>|<row|<cell|>|<cell|=<frac|1|2><normt|\<Theta\><rsup|\<ast\>,m>><rsup|2>>>|<row|<cell|>|<cell|\<leq\><frac|1|2>>>>>
+    </align*>
+
+    So we have
+
+    <\equation*>
+      L<rsub|\<gamma\><rsup|\<ast\>,m>><around|(|f<rsub|\<Theta\><rsup|\<ast\>,m>>|)>\<leq\><wide|L|^><rsub|\<gamma\><rsup|\<ast\>,m>><around|(|f<rsub|\<Theta\><rsup|\<ast\>,m>>|)>+<frac|C|2*\<gamma\><rsup|\<ast\>,m>*<sqrt|n>>+<sqrt|<frac|log <around|(|<frac|2|\<delta\>>|)>|n>>
+    </equation*>
+  </remark>
+
+  From the above statement and the previous remark, we conclude this remark.
+
+  We now prove Theorem <reference|gtz>:
+
+  <\proof>
+    \;
+
+    <\align*>
+      <tformat|<table|<row|<cell|L<rsub|\<lambda\>><around|(|\<Theta\><rsub|\<lambda\>>|)>>|<cell|\<leq\>L<rsub|\<lambda\>><around|(|<normt|\<Theta\><rsub|\<lambda\>>>\<Theta\><rsup|\<ast\>>|)>>>|<row|<cell|>|<cell|=<frac|1|n>*<big|sum><rsub|i=1><rsup|n>exp <around*|(|-y<rsub|i>*f<rsub|<normt|\<Theta\><rsub|\<lambda\>>>\<Theta\><rsup|\<ast\>>><around*|(|x<rsub|i>|)>|)>+\<lambda\><normt|\<Theta\><rsub|\<lambda\>>><rsup|2><normt|\<Theta\><rsup|\<ast\>>><rsup|2>>>|<row|<cell|>|<cell|\<leq\><frac|1|n>*<big|sum><rsub|i=1><rsup|n>exp <around|(|-y<rsub|i><normt|\<Theta\><rsub|\<lambda\>>><rsup|2>f<rsub|\<Theta\><rsup|\<ast\>>><around|(|x<rsub|i>|)>|)>+\<lambda\><normt|\<Theta\><rsub|\<lambda\>>><rsup|2>>>>>
+    </align*>
+
+    <math|\<forall\>i:y<rsub|i><normt|\<Theta\><rsub|\<lambda\>>><rsup|2>f<rsub|\<Theta\><rsup|\<ast\>>><around|(|x<rsub|i>|)>\<geq\><normt|\<Theta\><rsub|\<lambda\>>><rsup|2>\<gamma\><rsup|\<ast\>>> by definition of <math|\<gamma\><rsup|\<ast\>>=<below|min|1\<leq\>i\<leq\>n><enskip>y<rsub|i>*f<rsub|\<Theta\><rsup|\<ast\>>><around|(|x<rsub|i>|)>>.
+
+    Therefore
+
+    <\equation*>
+      L<around|(|<normt|\<Theta\><rsub|\<lambda\>>>\<Theta\><rsup|\<ast\>>|)>\<leq\>exp <around|(|-<normt|\<Theta\><rsub|\<lambda\>>><rsup|2>\<gamma\><rsup|\<ast\>>|)>+\<lambda\><normt|\<Theta\><rsub|\<lambda\>>><rsup|2>
+    </equation*>
+  </proof>
+
+  We will continue this proof in the next lecture.
+
+  <\bibliography|bib|tm-plain|10_17_final>
+    <\bib-list|1>
+      <bibitem*|1><label|bib-Wei2018>C.<nbsp>Wei, J.<nbsp>D.<nbsp>Lee, Q.<nbsp>Liu<localize|, and >T.<nbsp>Ma. <newblock>On the Margin Theory of Feedforward Neural Networks. <newblock><with|font-shape|italic|ArXiv e-prints>, oct 2018.<newblock>
+    </bib-list>
+  </bibliography>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|3>>
+    <associate|auto-4|<tuple|2|4>>
+    <associate|bib-Wei2018|<tuple|1|4>>
+    <associate|bound|<tuple|1|1>>
+    <associate|footnote-1|<tuple|1|1>>
+    <associate|footnr-1|<tuple|1|1>>
+    <associate|gtz|<tuple|3|4>>
+    <associate|strongbound|<tuple|2|1>>
+    <associate|weakbound|<tuple|1|1>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|bib>
+      Wei2018
+    </associate>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Stronger bound for Rademacher complexity> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Margin-based generalization error> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|Bibliography> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>

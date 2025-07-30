@@ -1,0 +1,411 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|exu|<macro|var1|var2|\<bbb-E\><rsub|<arg|var1>><around*|[|<arg|var2>|]>>>
+
+    <assign|E|<macro|<with|font|Bbb|E>>>
+
+    <assign|ex|<macro|<with|font|Bbb|E>>>
+
+    <assign|Z|<macro|<with|font|Bbb|Z>>>
+
+    <assign|pp|<macro|<with|font|Bbb|P>>>
+
+    <assign|R|<macro|<with|font|Bbb|R>>>
+
+    <assign|norm|<macro|var|<around*|\<\|\|\>|<arg|var>|\<\|\|\>>>>
+
+    <assign|real|<macro|<with|font|Bbb|R>>>
+
+    <assign|reals|<macro|<with|font|Bbb|R>>>
+
+    <assign|gotod|<above|\<longrightarrow\>|d>>
+
+    <assign|argmin|<macro|arg min>>
+
+    <assign|eps|<\macro>
+      varepsilon
+    </macro>>
+
+    <assign|expt|<macro|<with|font-series|bold|E>>>
+
+    <assign|defn|<macro|\<triangleq\>>>
+
+    <assign|eqd|<above|=|d>>
+
+    <assign|Var|<macro|<with|font-family|rm|Var>>>
+
+    <assign|iid|<\macro>
+      <above|\<thicksim\>|<text|i.i.d.>>
+    </macro>>
+
+    <\new-theorem|claim>
+      Claim
+    </new-theorem>
+
+    <new-counter|subfigure>
+
+    <quasi|<assign|inc-figure|<\macro>
+      <compound|<unquote|<value|inc-figure>>><reset-subfigure>
+    </macro>>>
+
+    \;
+
+    <assign|render-sub-figure|<macro|name|fig|cap|<tabular*|<tformat|<style-with|src-compact|all|<cwith|1|-1|1|-1|cell-lsep|0spc>>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<cwith|2|2|1|1|cell-height|0.5fn>|<twith|table-valign|B>|<cwith|3|3|1|1|cell-hyphen|t>|<twith|table-hmode|min>|<twith|table-width|1par>|<table|<row|<cell|<resize|<arg|fig>|<minus|1l|2fn>||<plus|1r|2fn>|>>>|<row|<cell|>>|<row|<\cell>
+      <small|<\surround|<figure-name|<arg|name>>|>
+        <arg|cap>
+      </surround>>
+    </cell>>>>>>>
+
+    <assign|subfigure|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigure*|<\macro|body|caption>
+      <surround|<compound|inc-subfigure><set-binding|<the-figure>(<number|<the-subfigure>|alpha>)>||<render-sub-figure|(<number|<the-subfigure>|alpha>) |<arg|body>|<arg|caption>><set-binding|<compound|the-figure>>>
+    </macro>>
+
+    <assign|subfigures|<\macro|fig>
+      <padded-normal|1fn|1fn|<tabular*|<tformat|<twith|table-width|1par>|<twith|table-hmode|min>|<cwith|1|1|1|1|cell-hyphen|t>|<cwith|1|-1|1|-1|cell-lsep|0spc>|<cwith|1|-1|1|-1|cell-rsep|0spc>|<table|<row|<\cell>
+        <with|par-mode|center|par-line-sep|0.5fn|<arg|fig>>
+      </cell>>>>>>
+    </macro>>
+
+    <assign|multi-figure|<\macro|figa|figb|morefig|capa|capb|maincap>
+      <\big-figure>
+        <\subfigures>
+          <subfigure|<arg|figa>|<arg|capa>><subfigure|<arg|figb>|<arg|capb>><arg|morefig>
+        </subfigures>
+      </big-figure|<arg|maincap>>
+    </macro>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture 5<next-line>Scribe: Guillermo Angeris, Saachi Jain <htab|0pt>Oct 8, 2018
+
+  <vspace*|1fn><section|Wrap up of concentration inequalities>
+
+  Let <math|Z=<big|sum><rsub|i>X<rsub|i>> with <math|X<rsub|i>> independent. Then we can bound the log of the tail probabilities via the following inequality:
+
+  <\equation>
+    <label|eq:equation1>log <pp|Z-<ex|Z>\<ge\>t>\<le\>inf<rsub|\<lambda\>\<ge\>0><around*|(|<big|sum><rsub|i>log <ex|e<rsup|\<lambda\>*<around|(|X<rsub|i>-<ex|X<rsub|i>>|)>>>-\<lambda\>*t|)>,
+  </equation>
+
+  Where <math|<ex|e<rsup|\<lambda\>(X<rsub|i>-<ex|X<rsub|i>>>>> is our moment-generating function. The proof follows by taking the exponential of the inequality in the probability and using Markov's inequality. This inequality therefore depends crucially on the MGF. We can get a rough idea of how this bound behaves by taking the Taylor series:
+
+  <\equation*>
+    log <pp|Z-<ex|Z>\<ge\>t>\<le\>inf<rsub|\<lambda\>\<ge\>0><around*|(|<big|sum><rsub|i>log <wide*|<ex|e<rsup|\<lambda\>(X<rsub|i>-<ex|X<rsub|i>>>>|\<wide-underbrace\>><rsub|\<approx\>1+\<lambda\><rsup|2><var|X<rsub|i>>>-\<lambda\>*t|)>,
+  </equation*>
+
+  Let's derive these bounds for some examples (MGF).
+
+  <subsection|Example 1: Gaussian>
+
+  Let <math|X<rsub|i>\<sim\>N<around|(|\<mu\>,\<sigma\><rsup|2>|)>>. This bound is relatively straightforward to prove since the Gaussian is a stable distribution (see HW 0). However, we can also use Equation <reference|eq:equation1> to establish a tail bound. First, let's look at the MGF in this case:
+
+  <\equation*>
+    M<around|(|\<lambda\>|)>=<ex|e<rsup|\<lambda\>*<around|(|X-<ex|X>|)>>>.
+  </equation*>
+
+  Since <math|X-<ex|X>\<sim\>N<around|(|0,\<sigma\><rsup|2>|)>>, by taking the integral, we get:
+
+  <\equation*>
+    <ex|e<rsup|\<lambda\>*<around|(|X-<ex|X>|)>>>=<big|int><rsub|<reals>>e<rsup|\<lambda\>*x>*e<rsup|x<rsup|2>/<around|(|2*\<sigma\>|)><rsup|2>>=e<rsup|\<sigma\><rsup|2>*\<lambda\><rsup|2>/2>
+  </equation*>
+
+  so the log is just
+
+  <\equation*>
+    log <ex|e<rsup|\<lambda\>*<around|(|X-<ex|X>|)>>>=<frac|\<sigma\><rsup|2>*\<lambda\><rsup|2>|2>.
+  </equation*>
+
+  This matches is the result we expect from the heuristic up to constant scaling, since
+
+  <\equation*>
+    <ex|e<rsup|\<lambda\>(X<rsub|i>-<ex|X<rsub|i>>>>\<approx\>1+\<lambda\><rsup|2><var|X>\<Longrightarrow\>log <ex|e<rsup|\<lambda\>(X<rsub|i>-<ex|X<rsub|i>>>>\<approx\>\<lambda\><rsup|2>*\<sigma\><rsup|2>.
+  </equation*>
+
+  Plugging back into the given bound at<nbsp>(<reference|eq:equation1>), then yields
+
+  <\equation*>
+    log <pp|Z-<ex|Z>\<ge\>t>\<le\>inf<rsub|\<lambda\>\<ge\>0><around*|[|\<lambda\><rsup|2>*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>/2-\<lambda\>*t|]>,
+  </equation*>
+
+  and, computing the minimum yields
+
+  <\equation*>
+    inf<rsub|\<lambda\>\<ge\>0><around*|[|\<lambda\><rsup|2>*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>/2-\<lambda\>*t|]>=-<frac|t<rsup|2>|2*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>>,
+  </equation*>
+
+  noting that <math|<var|Z>=2*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>>. Therefore
+
+  <\equation*>
+    <pp|Z-<ex|Z>\<ge\>t>\<le\>exp <around*|(|-<frac|t<rsup|2>|2*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>>|)>,
+  </equation*>
+
+  <subsection|Example 2: Bounded random variables>
+
+  Let <math|X<rsub|i>\<in\><around|[|a<rsub|i>,b<rsub|i>|]>>, w.p. 1, then necessarily we have that
+
+  <\equation*>
+    <around|\||X<rsub|i>-<ex|X<rsub|i>>|\|>\<le\><around|\||b<rsub|i>-a<rsub|i>|\|>.
+  </equation*>
+
+  A first attempt at writing out the MGF yields
+
+  <\equation*>
+    log <ex|e<rsup|\<lambda\>*<around|(|X<rsub|i>-<ex|X<rsub|i>>|)>>>\<le\>log <ex|e<rsup|\<lambda\>*<around|(|b<rsub|i>-a<rsub|i>|)>>>=\<lambda\>*<around|(|b<rsub|i>-a<rsub|i>|)>.
+  </equation*>
+
+  However, taking the inf then yields a term linear in <math|\<lambda\>> since
+
+  <\equation*>
+    log <pp|Z-<ex|Z>\<ge\>t>\<le\>inf<rsub|\<lambda\>\<ge\>0><around*|(|\<lambda\>*<big|sum><rsub|i><around|(|b<rsub|i>-a<rsub|i>|)>-\<lambda\>*t|)>
+  </equation*>
+
+  which leads to a trivial bound. Let <math|\<sigma\><rsub|i>\<equiv\>b<rsub|i>-a<rsub|i>>. We can try a slightly better bound by using the Taylor expansion:
+
+  <\align*>
+    <tformat|<table|<row|<cell|log <ex|e<rsup|\<lambda\>*<around|(|X-<ex|X>|)>>>>|<cell|=log <around*|(|1+\<lambda\><ex|X<rsub|i>-<ex|X<rsub|i>>>+<frac|\<lambda\><rsup|2>|2><ex|<around*|(|X<rsub|i>-<ex|X<rsub|i>>|)><rsup|2>>+\<ldots\>|)>>>|<row|<cell|>|<cell|\<le\>log <around*|(|1+<frac|\<lambda\><rsup|2>|2><ex|<around*|(|X<rsub|i>-<ex|X<rsub|i>>|)><rsup|2>>+\<ldots\>|)>>>|<row|<cell|>|<cell|\<le\>log <around*|(|e<rsup|\<lambda\>*\<sigma\><rsub|i>>-\<lambda\>*\<sigma\><rsub|i>|)>>>|<row|<cell|>|<cell|\<le\>\<lambda\><rsup|2>*\<sigma\><rsub|i><rsup|2>>>>>
+  </align*>
+
+  where the last line comes from knowing that <math|e<rsup|t>-t\<le\>e<rsup|t<rsup|2>>> <nbsp><reference|eq:equation1>. In general, this doesn't quite yield optimal results (the inequality on the right can be improved to at least <math|\<lambda\><rsup|2>*\<sigma\><rsub|i><rsup|2>/4>, but it's good up to constants). Note that we really mostly care that the inequality is smaller than some <with|font-shape|italic|quadratic> in <math|\<lambda\>>. This is the general definition of a sub-gaussian random variable.
+
+  <\definition>
+    <math|X> is (<math|\<sigma\>>-)subgaussian r.v. with finite first moment and variance proxy <math|\<sigma\><rsup|2>> (note: this parameter is, in general, at least as large as the variance, but <with|font-shape|italic|not necessarily equal>) if
+
+    <\equation>
+      <label|eq:2><ex|e<rsup|\<lambda\>*<around|(|X-<ex|X>|)>>>\<le\>e<rsup|\<sigma\><rsup|2>*\<lambda\><rsup|2>/2>,<nbsp><nbsp>\<lambda\>\<in\><reals>.
+    </equation>
+  </definition>
+
+  Subgaussian variables have a nice tail bound: if <math|X> is <math|\<sigma\>>-subgaussian then this implies that (note that this only requires that<nbsp>(<reference|eq:2>) hold for <math|\<lambda\>\<ge\>0>),
+
+  <\equation*>
+    <pp|X-<ex|X>\<ge\>t>\<le\>e<rsup|-t<rsup|2>/<around|(|2*\<sigma\><rsup|2>|)>>.
+  </equation*>
+
+  In the case where<nbsp>(<reference|eq:2>) holds not just for positive <math|\<lambda\>> but for all <math|\<lambda\>>, we get that
+
+  <\equation*>
+    <pp|X-<ex|X>\<le\>-t>\<le\>e<rsup|-t<rsup|2>/<around|(|2*\<sigma\><rsup|2>|)>>,
+  </equation*>
+
+  where the proof is identical to the case of the positive tail.
+
+  <\theorem>
+    If <math|X<rsub|i>> are independent and <math|\<sigma\><rsub|i>>-subgaussian, then the variance proxy for <math|Z=<big|sum><rsub|i>X<rsub|i>> is also subgaussian with proxy <math|<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>>. Putting this together, this yields
+
+    <\equation*>
+      <pp|Z-<ex|Z>\<ge\>t>\<le\>exp <around*|(|-<frac|t<rsup|2>|2*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>>|)>.
+    </equation*>
+  </theorem>
+
+  <\proof>
+    <\equation*>
+      <ex|e<rsup|\<lambda\>*<around|(|Z-<ex|Z>|)>>>=<big|prod><rsub|i><ex|e<rsup|\<lambda\>*<around|(|X<rsub|i>-<ex|X<rsub|i>>|)>>>\<le\><big|prod><rsub|i>e<rsup|\<lambda\><rsup|2>*\<sigma\><rsub|i><rsup|2>/2>=exp <around*|(|<frac|\<lambda\><rsup|2>*<big|sum><rsub|i>\<sigma\><rsub|i><rsup|2>|2>|)>
+    </equation*>
+  </proof>
+
+  <section|Rademacher Complexity>
+
+  Let's briefly recall the setup: we care about uniform convergence. That is, we care about
+
+  <\equation*>
+    sup<rsub|h\<in\>H><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>.
+  </equation*>
+
+  Which lets us prove our “final goal,” which is that w.p. <math|1-\<delta\>>, we have that
+
+  <\equation*>
+    sup<rsub|h\<in\>H><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>\<le\><math-up|something>.
+  </equation*>
+
+  For a moment, let's consider a weaker goal: what if we only care about the expectation, defining, as usual, that <math|z<rsub|i>> are the complete labelled points (e.g. <math|z<rsub|i>=<around|(|x<rsub|i>,y<rsub|i>|)>>) for simpler notation:
+
+  <\equation*>
+    <exu|<around|{|z<rsub|i>|}>|sup<rsub|h\<in\>H><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>>\<le\><nbsp><math-up|something>.
+  </equation*>
+
+  If we do have this, then we can just apply Markov's inequality to talk about bounds.
+
+  <\definition>
+    Let <math|F> be a family of real-valued functions <math|f:Z\<to\><reals>>, where <math|Z=X\<times\>Y> (in the set sense). Then the Rademacher complexity of <math|F> is defined as
+
+    <\equation*>
+      R<rsub|n><around|(|F|)>\<equiv\><exu|<around|{|z<rsub|i>|}>|<exu|<around|{|\<sigma\><rsub|i>|}>\<sim\><around|{|-1,+1|}><rsup|n>|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>>.
+    </equation*>
+  </definition>
+
+  In some sense, this is how much the output <math|f<around|(|z<rsub|1>|)>,\<ldots\>,f<around|(|z<rsub|n>|)>> can be correlated with a random pattern <math|<around|{|\<sigma\><rsub|i>|}>\<sim\><around|{|-1,+1|}><rsup|n>>, if we're able to pick any function <math|f> from the family of functions.<footnote|If we can correlate arbitrary patterns, given i.i.d. inputs (over our space of inputs), this indicates that our class of functions, <math|F>, is fairly complete w.r.t. the distribution of inputs.>
+
+  <\theorem>
+    <label|theorem2>
+
+    <\equation*>
+      <exu|<around|{|z<rsub|i>|}>|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i><around*|(|f<around|(|z<rsub|i>|)>-<exu|z\<sim\>p|f<around|(|z|)>>|)>>\<le\>2*R<rsub|n><around|(|F|)>
+    </equation*>
+  </theorem>
+
+  <\corollary>
+    <label|corollary:abs>Let <math|F=<around|{|z=<around|(|x,y|)>\<mapsto\>\<ell\><around|(|z,h|)>:h\<in\>H|}>>, which is a family of losses, then, applying the statement above yields
+
+    <\align*>
+      <tformat|<table|<row|<cell|>|<cell|<space|1em><exu|<around|{|z<rsub|i>|}>|sup<rsub|h\<in\>H><around*|\||<frac|1|n>*<big|sum><rsub|i><around*|(|\<ell\><around|(|z<rsub|i>,h|)>-<exu|z\<sim\>p|\<ell\><around|(|z,h|)>>|)>|\|>>=<exu|<around|{|z<rsub|i>|}>|sup<rsub|h\<in\>H><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>>>>|<row|<cell|>|<cell|\<le\>2*R<rsub|n>*<around|(|F\<cup\>F<rsup|->|)>=2<exu|<around|{|\<sigma\><rsub|i>,z<rsub|i>|}>|sup<rsub|h\<in\>H><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*\<ell\><around|(|z<rsub|i>,h|)>|\|>>,>>>>
+    </align*>
+
+    where <math|F<rsup|->=<around|{|-f<nbsp>\|<nbsp>f\<in\>F|}>> is the negative family of functions.
+  </corollary>
+
+  This variant is obtained by applying Theorem <reference|theorem2> to the family <math|F\<cup\>F<rsup|->>. See Section<nbsp><reference|section:abs> for a detailed version of this argument. We also note that this Corollary is not necessarily needed for the final bound for the excess risk. See the proof in Theorem 3 of scribe notes 6 for a way to avoid bounding <math|<exu|<around|{|z<rsub|i>|}>|sup<rsub|h\<in\>H><around|\||<wide|L|^><around|(|h|)>-L<around|(|h|)>|\|>>>. <vspace|0.2in>
+
+  This implies that
+
+  <\equation*>
+    <text|generalization error>\<precsim\><text|how well losses can be correlated with random sign patterns>.
+  </equation*>
+
+  Of course, the correlation in this case depends heavily on the distribution that we draw samples from (e.g. a simple counterexample to our intuitive notion of ‘generalization error' is to set <math|p> to be a single point mass at any one point, then <math|R<rsub|n><around|(|F|)>\<to\>0> as <math|n\<to\>\<infty\>> in a way that does not depend on the particular choice of <math|p>). Returning to Theorem 2, we can give a proof by symmetrization.
+
+  <\proof>
+    Fix <math|z=<around|{|z<rsub|1>,\<ldots\>,z<rsub|n>|}>>, and let's look at
+
+    <\align*>
+      <tformat|<table|<row|<cell|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i>|)>-<ex|f>|)>>|<cell|=sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i>|)>-<exu|z<rprime|'>|<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i><rprime|'>|)>>|)>>>|<row|<cell|>|<cell|=sup<rsub|f\<in\>F><exu|z<rprime|'>|<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i>|)>-<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i><rprime|'>|)>>>>|<row|<cell|>|<cell|\<le\><exu|z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i>|)>-<frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i><rprime|'>|)>|)>>,>>>>
+    </align*>
+
+    where the inequality is by Fatou's lemma. Therefore, taking the expectation of both sides yields
+
+    <\align*>
+      <tformat|<table|<row|<cell|<exu|z|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i>f<around|(|z<rsub|i>|)>-<ex|f>>>|<cell|>>|<row|<cell|>|<cell|\<le\><exu|z|<exu|z<rprime|'>|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i><around*|(|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)>|)>>>.>>>>
+    </align*>
+
+    Here, note that <math|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)><eqd>\<sigma\><rsub|i>*<around|(|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)>|)>>, for <math|\<sigma\><rsub|i>\<sim\><around|{|\<pm\>1|}>>, so the expectations must all be equivalent, e.g.
+
+    <\equation*>
+      <exu|z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i><around*|(|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)>|)>|)>>=<exu|\<sigma\>,z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*<around*|(|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)>|)>|)>>.
+    </equation*>
+
+    Finally, noting that, for any functions <math|a,b>
+
+    <\equation*>
+      sup<rsub|z><around*|(|a<around|(|z|)>-b<around|(|z|)>|)>\<le\>sup<rsub|z> a<around|(|z|)>+sup<rsub|z<rprime|'>><around|(|-b<around|(|z<rprime|'>|)>|)>,
+    </equation*>
+
+    and that <math|-\<sigma\><rsub|i><eqd>\<sigma\><rsub|i>>, then
+
+    <\align*>
+      <tformat|<table|<row|<cell|>|<cell|<exu|\<sigma\>,z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i><around*|(|f<around|(|z<rsub|i>|)>-f<around|(|z<rsub|i><rprime|'>|)>|)>|)>>>>|<row|<cell|>|<cell|\<le\><exu|\<sigma\>,z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|)>>+<exu|\<sigma\>,z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>-\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|)>>>>|<row|<cell|>|<cell|=2<exu|\<sigma\>,z,z<rprime|'>|sup<rsub|f\<in\>F><around*|(|<frac|1|n>*<big|sum><rsub|i>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|)>>>>|<row|<cell|>|<cell|=2*R<rsub|n><around|(|F|)>.>>>>
+    </align*>
+  </proof>
+
+  <subsection|Dealing with the absolute value><label|section:abs>
+
+  We now show Corollary<nbsp><reference|corollary:abs> from Theorem<nbsp><reference|theorem2>. Let us define <math|F<rsup|->=<around|{|-f<nbsp>\|<nbsp>f\<in\>F|}>>, then we have
+
+  <\align*>
+    <tformat|<table|<row|<cell|>|<cell|<space|1em><exu|z|sup<rsub|f\<in\>F><around|\||<wide|L|^><around|(|f|)>-L<around|(|f|)>|\|>>=<exu|z|max <around*|{|sup<rsub|f\<in\>F> <wide|L|^><around|(|f|)>-L<around|(|f|)>,sup<rsub|f\<in\>F> <wide|L|^><around|(|-f|)>-L*<around|(|-f|)>|}>>>>|<row|<cell|>|<cell|=<exu|z|max <around*|{|sup<rsub|f\<in\>F> <wide|L|^><around|(|f|)>-L<around|(|f|)>,sup<rsub|f\<in\>F<rsup|->> <wide|L|^><around|(|f|)>-L<around|(|f|)>|}>>>>|<row|<cell|>|<cell|\<le\>2*R<rsub|n>*<around|(|F\<cup\>F<rsup|->|)>>>|<row|<cell|>|<cell|=2<exu|\<sigma\>,z|sup<rsub|f\<in\>F\<cup\>F<rsup|->> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>=2<exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>,>>>>
+  </align*>
+
+  where we have applied Theorem<nbsp><reference|theorem2> on the class <math|F\<cup\>F<rsup|->>.
+
+  If <math|F> contains the all 0 function, it turns out that we can further bound this by the standard Rademacher complexity of <math|f> as shown in the following lemma. The lemma is also useful for Lecture 8 in week 4 when we compute the Rademacher complexity of neural networks. We also note that the lemma below is not true without the assumption that <math|f<rsub|0>\<in\>F>. (In the lecture, I (Tengyu) claimed this incorrectly.)
+
+  <\lemma>
+    Let <math|f<rsub|0>> denote the all 0 function, and suppose <math|f<rsub|0>\<in\>F>. Then
+
+    <\align*>
+      <tformat|<table|<row|<cell|<exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>\<le\>2*R<rsub|n><around|(|F|)>>>>>
+    </align*>
+  </lemma>
+
+  <\proof>
+    By the definition of supremum and infimum, and since <math|\<b-0\>\<in\>F>, we have
+
+    <\align*>
+      <tformat|<table|<row|<cell|<exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>\<le\>>|<cell|<exu|\<sigma\>,z|<around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>f<rsub|0><around|(|z<rsub|i>|)>|\|>>+>>|<row|<cell|>|<cell|<exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>-inf<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>>>|<row|<cell|\<le\>>|<cell|<exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>-inf<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>>>>>
+    </align*>
+
+    Next, we argue that for any choice of <math|\<sigma\>,z>,
+
+    <\align*>
+      <tformat|<table|<row|<cell|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>-inf<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>\<le\>sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>-inf<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>>>>
+    </align*>
+
+    The simplest way to see this is casework on the signs of <math|<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>> achieving the supremum and infimum. Let <math|s<rsub|1>> be the sign of <math|<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>> that achieves the supremum, and <math|s<rsub|2>> be the sign of the value achieving the infimum.
+
+    <\enumerate>
+      <item><math|s<rsub|1>\<less\>0,s<rsub|2>\<less\>0>. In this case, <math|inf<rsub|f\<in\>\<cal-F\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<le\>-sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>, and <math|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<ge\>-inf<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>. Subtracting the former from the latter gives the desired statement.
+
+      <item><math|s<rsub|1>\<less\>0,s<rsub|2>\<ge\>0>. Again, <math|inf<rsub|f\<in\>\<cal-F\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<le\>-sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>. Also, <math|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<ge\>0>. Again subtracting the former from the latter gives the desired statement.
+
+      <item><math|s<rsub|1>\<ge\>0,s<rsub|2>\<less\>0>. Now <math|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<ge\>sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>. Furthermore, <math|inf<rsub|f\<in\>\<cal-F\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<le\>0>. Subtracting the latter from the former gives the desired statement.
+
+      <item><math|s<rsub|1>\<ge\>0,s<rsub|2>\<ge\>0>. Now <math|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<ge\>sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>. Furthermore, <math|inf<rsub|f\<in\>\<cal-F\>> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>\<le\>inf<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>. Subtracting the latter from the former gives the desired statement.
+    </enumerate>
+
+    Thus, it follows that
+
+    <\equation*>
+      <exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>\<le\><exu|\<sigma\>,z|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>-inf<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>
+    </equation*>
+
+    Now we note that <math|inf<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>=-sup<rsub|f\<in\>F>-<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>. Since <math|-\<sigma\><rsub|i>> and <math|\<sigma\><rsub|i>> follow the same distribution, we conclude that
+
+    <\equation*>
+      <exu|\<sigma\>,z|inf<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>=-<exu|\<sigma\>,z|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>
+    </equation*>
+
+    Plugging this into before,
+
+    <\equation*>
+      <exu|\<sigma\>,z|sup<rsub|f\<in\>F><around*|\||<frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>|\|>>\<le\>2<exu|\<sigma\>,z|sup<rsub|f\<in\>F> <frac|1|n>*<big|sum><rsub|i=1><rsup|n>\<sigma\><rsub|i>*f<around|(|z<rsub|i>|)>>=2*R<rsub|n><around|(|F|)>.
+    </equation*>
+  </proof>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-2|<tuple|1.1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-3|<tuple|1.2|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-4|<tuple|2|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|auto-5|<tuple|2.1|5|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|corollary:abs|<tuple|1|4|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:2|<tuple|2|2|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|eq:equation1|<tuple|1|1|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|footnote-1|<tuple|1|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|footnr-1|<tuple|1|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|section:abs|<tuple|2.1|5|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+    <associate|theorem2|<tuple|2|3|../../Library/Application Support/liiilabs/texts/scratch/no_name_211.tm>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Wrap up of concentration inequalities> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|1.1<space|2spc>Example 1: Gaussian <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2>>
+
+      <with|par-left|<quote|1tab>|1.2<space|2spc>Example 2: Bounded random variables <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3>>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Rademacher Complexity> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|2.1<space|2spc>Dealing with the absolute value <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5>>
+    </associate>
+  </collection>
+</auxiliary>
