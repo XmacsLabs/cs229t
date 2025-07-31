@@ -1,0 +1,292 @@
+<TMU|<tuple|1.1.0|2025.0.12>>
+
+<style|<tuple|generic|chinese|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|bbE|<macro|<math|\<bbb-E\>>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture 14<next-line>Scribe: Shiori Sagawa <htab|0pt>November 7, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  In the last lecture, we introduced online learning. In online learning, a learner and environment interact as follows. In each iteration <math|t=1,...,T>:
+
+  <\itemize>
+    <item>Learner receives an input <math|x<rsub|t>\<in\>\<cal-X\>> from the environment
+
+    <item>Learner predicts <math|<wide|y|^><rsub|t>\<in\>\<cal-Y\>>, based on <math|x<rsub|1:t>,y<rsub|1:t-1>>
+
+    <item>Learner receives the true label <math|y<rsub|t>\<in\>\<cal-Y\>> from the environment
+
+    <item>Learner suffers loss <math|\<ell\><around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>
+  </itemize>
+
+  To evaluate a learner, we compare against an optimal mapping <math|h:\<cal-X\>\<mapsto\>\<cal-Y\>>. More concretely, we evaluate through regret:
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|<text|regret>\<triangleq\><big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>-min<rsub|h\<in\>\<cal-H\>> <big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,h<around|(|x<rsub|t>|)>|)>>>>>
+  </align*>
+
+  In this lecture, we introduce online convex optimization (OCO). We show that many online learning problems can be reduced to this framework, showing that we can solve such online learning problems by solving OCO. This motivates us to study algorithms for OCO. We then try out an intuitive algorithm for OCO called Follow the Leader (FTL), show that the algorithm can perform poorly through an example, and gain intuition on some features OCO algorithms should have.
+
+  <section|Online Convex Optimization Framework>
+
+  Below is the set-up of online convex optimization.<next-line><next-line>In each iteration <math|t=1...*T>:
+
+  <\itemize>
+    <item>Player picks an action <math|\<omega\><rsub|t>\<in\>\<Omega\>>, where <math|\<Omega\>> is a convex set
+
+    <item>Environment picks a convex function <math|f<rsub|t>:\<Omega\>\<mapsto\><around|[|0,1|]>>
+
+    <item>Player observes some information about <math|f<rsub|t>>
+  </itemize>
+
+  We optimize <math|w<rsub|t>> to minimize regret:
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|<text|regret>\<triangleq\><big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|\<omega\><rsub|t>|)>-min<rsub|\<omega\>\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|\<omega\>|)>>>>>
+  </align*>
+
+  <section|Reduction of Online Learning Problems to OCO>
+
+  In this section, we motivate our focus on OCO. Many interesting online learning problems can be reduced to OCO, and such problems can be solved by solving OCO.
+
+  <subsection|Online Linear Regression>
+
+  <wide*|Online learning formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1...*T>:
+
+  <\itemize>
+    <item>Player receives <math|x<rsub|t>\<in\>\<bbb-R\><rsup|d>>
+
+    <item>Environment selects <math|y<rsub|t>>
+
+    <item>Player predicts <math|<wide|y|^><rsub|t>>
+
+    <item>Player receives <math|y<rsub|t>> from the environment
+
+    <item>Player suffers loss <math|\<ell\><around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>=<around|(|y<rsub|t>-<wide|y|^><rsub|t>|)><rsup|2>>
+  </itemize>
+
+  <wide*|Online convex optimization formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1,...,T>:
+
+  <\itemize>
+    <item>Player receives <math|x<rsub|t>\<in\>\<bbb-R\><rsup|d>>
+
+    <item>Environment selects <math|y<rsub|t>>.<next-line>Equivalently, the environment specifies <math|f<rsub|t><around|(|w|)>=\<ell\><around|(|y<rsub|t>,w<rsup|T>*x<rsub|t>|)>=<around|(|y<rsub|t>-w<rsup|T>*x<rsub|t>|)><rsup|2>>.
+
+    <item>Player calls OCO to select <math|w<rsub|t>\<in\>\<Omega\>=\<bbb-R\><rsup|d>>, in turn predicting <math|<wide|y|^><rsub|t>=w<rsub|t><rsup|T>*x<rsub|t>>
+
+    <item>Player observes <math|y<rsub|t>>, which is equivalent to observing <math|f<rsub|t>>.
+  </itemize>
+
+  <wide*|Regret|\<bar\>><next-line><next-line>Because <math|f<rsub|t>> in OCO is the loss function for the data at iteration <math|t>, regrets for online learning and OCO problems are equivalent.
+
+  <\align*>
+    <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>|<cell|=<big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,w<rsub|t><rsup|T>*x<rsub|t>|)>-min<rsub|w\<in\>\<bbb-R\><rsup|d>> <big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,w<rsup|T>*x<rsub|t>|)>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>-min<rsub|h\<in\>\<cal-H\>> <big|sum><rsub|t=1><rsup|T>\<ell\><around|(|y<rsub|t>,h<around|(|x<rsub|t>|)>|)>>>>>
+  </align*>
+
+  <page-break>
+
+  <subsection|Expert Problem>
+
+  <wide*|Online learning formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1...*T>:
+
+  <\itemize>
+    <item>Player receives predictions from <math|N> experts from the environment
+
+    <item>Environment specifies <math|N> expert predictions' losses <math|\<ell\><rsub|t>\<in\><around|[|0,1|]><rsup|N>>, where <math|\<ell\><rsub|t><around|[|i|]>> is the loss of the expert <math|i>
+
+    <item>Player picks one expert to follow by drawing randomly from discrete distribution <math|p<rsub|t>\<in\><around|{|\<Delta\><around|(|N|)>|}>>, where <math|<around|{|\<Delta\><around|(|N|)>|}>\<triangleq\><around|{|p\<in\>\<bbb-R\><rsup|N>:<around|\|||\|>*p<around|\|||\|><rsub|1>=1,p\<ge\>0|}>>. In other words, <math|<around|{|\<Delta\><around|(|N|)>|}>> is a set of all probability vectors in <math|\<bbb-R\><rsup|N>>, where <math|i>th item (<math|p<rsub|t><around|[|i|]>>) is the probability of selecting expert <math|i>
+
+    <item>Player observes <math|\<ell\><rsub|t>>
+
+    <item>Player suffers loss <math|<bbE><rsub|i\<sim\>p<rsub|t>><around|[|\<ell\><rsub|t><around|[|i|]>|]>=<around|\<langle\>|\<ell\><rsub|t>,p<rsub|t>|\<rangle\>>>
+  </itemize>
+
+  <wide*|Online convex optimization formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1,...,T>:
+
+  <\itemize>
+    <item>Player receives predictions from <math|N> experts from the environment
+
+    <item>Environment specifies <math|\<ell\><rsub|t>>. Equivalently, the environment specifies <math|f<rsub|t><around|(|p|)>=<around|\<langle\>|\<ell\><rsub|t>,p|\<rangle\>>>
+
+    <item>Player calls OCO to pick <math|p<rsub|t>\<in\>\<Omega\>>, where <math|\<Omega\>=<around|{|\<Delta\><around|(|N|)>|}>>. Once <math|p<rsub|t>> is selected, the player draws an expert from the distribution <math|p<rsub|t>> and follows the drawn expert.
+
+    <item>Player observes <math|\<ell\><rsub|t>>, which is equivalent to observing <math|f<rsub|t>>
+  </itemize>
+
+  <wide*|Regret|\<bar\>><next-line><next-line>Because <math|f<rsub|t>> in OCO is the loss function for the data at iteration <math|t>, regrets for online learning and OCO problems are equivalent.
+
+  <\align*>
+    <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p<rsub|t>|)>-min<rsub|p\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p|)>>|<cell|=<big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<ell\><rsub|t>,p<rsub|t>|\<rangle\>>-min<rsub|p\<in\><around|{|\<Delta\><around|(|N|)>|}>> <big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<ell\><rsub|t>,p|\<rangle\>>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<ell\><rsub|t>,p<rsub|t>|\<rangle\>>-min<rsub|i\<in\><around|{|1,...,N|}>> <big|sum><rsub|t=1><rsup|T>\<ell\><rsub|t><around|[|i|]> <text|(solution to a linear program is a vertex)>>>|<row|<cell|>|<cell|>>>>
+  </align*>
+
+  <page-break>
+
+  <subsection|Sequential Investment>
+
+  <wide*|Set-Up:|\<bar\>><next-line><next-line>Starting with capital <math|W<rsub|1>> in the first iteration, invest all of your capital across <math|N> assets and collect returns at each iteration.<next-line><next-line><wide*|Online learning formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1...*T>:
+
+  <\itemize>
+    <item>Player selects <math|p<rsub|t>\<in\><around|{|\<Delta\>*N|}>> and invests <math|W<rsub|t>*p<rsub|t><around|[|i|]>> to asset <math|i> for each <math|i>
+
+    <item>Environment specifies the multiplicative return <math|\<gamma\><rsub|t>\<in\>\<bbb-R\><rsup|N>>
+
+    <item>Player observes <math|\<gamma\><rsub|t>>.
+
+    <item>Player's capital is updated as <math|W<rsub|t+1>=<big|sum><rsub|i=1><rsup|N>W<rsub|t>*p<rsub|t><around|[|i|]>*\<gamma\><rsub|t><around|[|i|]>>.<next-line>Player suffers loss <math|log <around|(|<frac|W<rsub|t>|W<rsub|t+1>>|)>=-log <around|(|<big|sum><rsub|i=1><rsup|N>p<rsub|t><around|[|i|]>*\<gamma\><rsub|t><around|[|i|]>|)>=-log <around|\<langle\>|p<rsub|t>,\<gamma\><rsub|t>|\<rangle\>>>
+  </itemize>
+
+  <wide*|Online convex optimization formulation:|\<bar\>><next-line><next-line>In each iteration <math|t=1,...,T>:
+
+  <\itemize>
+    <item>Player calls OCO to select <math|p<rsub|t>\<in\><around|{|\<Delta\>*N|}>> and invests <math|W<rsub|t>*p<rsub|t><around|[|i|]>> to asset <math|i> for each <math|i>
+
+    <item>Environment specifies the multiplicative return <math|\<gamma\><rsub|t>>. Equivalently, the environment specifies <math|f<rsub|t><around|(|p|)>=<around|\<langle\>|p,\<gamma\><rsub|t>|\<rangle\>>>.
+
+    <item>Player observes <math|\<gamma\><rsub|t>>, which is equivalent to observing <math|f<rsub|t>>.
+  </itemize>
+
+  <wide*|Regret|\<bar\>><next-line><next-line>Because <math|f<rsub|t>> in OCO is the loss function for the data at iteration <math|t>, regrets for online learning and OCO problems are equivalent.
+
+  <\align*>
+    <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p<rsub|t>|)>-min<rsub|p\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p|)>>|<cell|=<big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<gamma\><rsub|t>,p<rsub|t>|\<rangle\>>-min<rsub|p\<in\><around|{|\<Delta\><around|(|N|)>|}>> <big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<gamma\><rsub|t>,p|\<rangle\>>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<gamma\><rsub|t>,p<rsub|t>|\<rangle\>>-min<rsub|i\<in\><around|{|1,...,N|}>> <big|sum><rsub|t=1><rsup|T>\<gamma\><rsub|t><around|[|i|]> <text|(solution to a linear program is a vertex)>>>|<row|<cell|>|<cell|>>>>
+  </align*>
+
+  <page-break>
+
+  <section|Settings and Variants of OCO Framework>
+
+  There are multiple settings of the OCO framework. It can vary in the power of environment and observations.<next-line><next-line><with|font-series|bold|Power of Environment><next-line>The environment can choose the <math|f<rsub|t>> with different levels of adversarialism and adaptivity.
+
+  <\itemize>
+    <item><wide*|Stochastic setting|\<bar\>>: <math|f<rsub|1>,...,f<rsub|T>> are i.i.d. samples from some distribution <math|P>. Under this setting, the environment is not adversarial.
+
+    <item><wide*|Oblivious setting|\<bar\>>: <math|f<rsub|1>,...,f<rsub|T>> are selected before the game starts. Under this setting, the environment can be adversarial, but cannot be adaptive.
+
+    <item><wide*|Non-oblivious/adaptive setting|\<bar\>>: <math|\<forall\>t,f<rsub|t>> can depend on <math|w<rsub|1>,...,w<rsub|t>>. Under this setting, the environment can be adversarial and adaptive. Note that if the learner is deterministic, then the environment doesn't get more advantages moving from a oblivious setting to a non-oblivious setting.
+  </itemize>
+
+  <with|font-series|bold|Power of Observations><next-line>Player can observe different amounts of information on <math|f<rsub|t>>.
+
+  <\itemize>
+    <item><wide*|Full-information setting|\<bar\>>: player observes the entire <math|f<rsub|t>>
+
+    <item><wide*|Bandit setting|\<bar\>>: player only observes <math|f<rsub|t><around|(|w<rsub|t>|)>>
+  </itemize>
+
+  In the rest of the lecture, we focus on a oblivious, full-information setting.
+
+  <section|Comparison of Online Learning and Batch Supervised Learning>
+
+  Consider a batch supervised learning problem with convex loss function <math|\<ell\><around|(|\<omega\>,z|)>>, where <math|\<omega\>> is a parameter and <math|z> is a labeled data point. This problem can be reduced to OCO. In each iteration, the environment specifies <math|f<rsub|t><around|(|\<omega\>|)>=\<ell\><around|(|\<omega\>,z<rsub|t>|)>> (i.e. the environment is stochastic since <math|z<rsub|1>,...,z<rsub|T>> are drawn i.i.d. from <math|P<rsub|z>>), and the player calls OCO to select a parameter <math|\<omega\><rsub|t>> and experiences loss <math|f<rsub|t><around|(|\<omega\><rsub|t>|)>>. After all <math|T> iterations, the learner aggregates <math|w<rsub|t>> into one parameter <math|<wide|\<omega\>|\<bar\>>>, for example by taking an average of <math|w<rsub|t>>. The excess risk of such online algorithm can be bounded by the regret.<next-line><next-line><with|font-series|bold|Theorem> (informal):<next-line>Let <math|<wide|\<omega\>|\<bar\>>> be the parameter selected by the above online learning algorithm and let <math|L<around|(|\<omega\>|)>=<bbE><around|[|\<ell\><around|(|\<omega\>,z|)>|]>> be the expected loss for <math|\<omega\>>.
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|L<around|(|<wide|\<omega\>|\<bar\>>|)>-L<around|(|\<omega\><rsup|\<ast\>>|)>\<le\><frac|<text|regret>|T>>>>>
+  </align*>
+
+  <next-line>There are two key takeaways from the reduction and the above theorem.
+
+  <\enumerate>
+    <item>Online learning is harder than batch supervised learning.
+
+    <item>We now have a sense of what regret bound to aim for. Because the excess risk is typically bounded by <math|O<around|(|<frac|1|<sqrt|T>>|)>>, the regret should be able to be bounded by <math|O<around|(|<sqrt|T>|)>>.
+  </enumerate>
+
+  <section|Follow the Leader (FTL) algorithm>
+
+  So far, we have shown that solving OCO is sufficient to solve many online learning problems. We now will be designing algorithms for OCO, particularly for the oblivious setting. As a starting point, we will try out an intuitive algorithm called the Follow the Leader (FTL) algorithm. As we show that the algorithm can perform poorly through an example, we will get an intuition for how we can improve it.<next-line><next-line><with|font-series|bold|Follow the Leader (FTL) Algorithm><next-line>At high level, FTL selects an action <math|\<omega\><rsub|t>> that minimizes the cumulative loss so far (in iterations <math|1,...,t-1>). More concretely, at each iteration <math|t>, we select the following <math|\<omega\><rsub|t>>:
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|\<omega\><rsub|t>=<text|argmin><rsub|\<omega\>\<in\>\<Omega\>><big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|\<omega\>|)>>>>>
+  </align*>
+
+  <with|font-series|bold|Example: Expert Problem><next-line>Applying the FTL algorithm to the expert problem (see section 3.2), the learner selects an expert <math|j<rsub|t>> that has the smallest cumulative loss so far.
+
+  <\align*>
+    <tformat|<table|<row|<cell|p<rsub|t>>|<cell|=<text|argmin><rsub|p\<in\>\<Omega\>><big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|p|)>>>|<row|<cell|>|<cell|=<text|argmin><rsub|p\<in\>\<Omega\>><big|sum><rsub|i=1><rsup|t-1><around|\<langle\>|\<ell\><rsub|t>,p|\<rangle\>>>>|<row|<cell|j<rsub|t>>|<cell|=<text|argmin><rsub|j\<in\><around|{|1,...,N|}>><big|sum><rsub|i=1><rsup|t-1>\<ell\><rsub|t><around|[|j|]><space|2em><text|(solution to a linear program is a vertex)>>>>>
+  </align*>
+
+  In cases when the FTL algorithm doesn't specify the leader to follow (i.e. at <math|t=1> and when there are ties), the learner picks an expert with the lowest index.<next-line><next-line>We now show that the above algorithm can perform poorly, showing that there is a sequence of losses where the worst-case regret is obtained. Let <math|N=2> and design the <math|\<ell\><rsub|t>> as follows:
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|\<ell\><rsub|t>=<choice|<tformat|<table|<row|<cell|1>|<cell|t<text|is odd>>>|<row|<cell|0>|<cell|t<text|is even>>>>>>>>>>
+  </align*>
+
+  Following the FTL algorithm, we would get the following <math|p<rsub|t>>:
+
+  <\align*>
+    <tformat|<cwith|1|1|1|1|cell-halign|c>|<table|<row|<cell|p<rsub|t>=<choice|<tformat|<table|<row|<cell|1>|<cell|t<text|is odd>>>|<row|<cell|0>|<cell|t<text|is even>>>>>>>>>>
+  </align*>
+
+  <big-table|<with|par-mode|center|<tabular*|<tformat|<cwith|1|-1|1|1|cell-lborder|1ln>|<cwith|1|-1|1|1|cell-halign|l>|<cwith|1|-1|1|1|cell-rborder|1ln>|<cwith|1|-1|2|2|cell-halign|l>|<cwith|1|-1|2|2|cell-rborder|1ln>|<cwith|1|-1|3|3|cell-halign|l>|<cwith|1|-1|3|3|cell-rborder|1ln>|<cwith|1|-1|4|4|cell-halign|l>|<cwith|1|-1|4|4|cell-rborder|1ln>|<cwith|1|-1|5|5|cell-halign|l>|<cwith|1|-1|5|5|cell-rborder|1ln>|<cwith|1|-1|6|6|cell-halign|l>|<cwith|1|-1|6|6|cell-rborder|1ln>|<cwith|1|-1|1|-1|cell-valign|c>|<cwith|1|1|1|-1|cell-tborder|1ln>|<cwith|1|1|1|-1|cell-bborder|1ln>|<cwith|2|2|1|-1|cell-bborder|1ln>|<cwith|3|3|1|-1|cell-bborder|1ln>|<table|<row|<cell|>|<cell|<math|\<ell\><rsub|1>>>|<cell|<math|\<ell\><rsub|2>>>|<cell|<math|\<ell\><rsub|3>>>|<cell|...>|<cell|<math|\<ell\><rsub|t>>>>|<row|<cell|Expert 1>|<cell|1>|<cell|0>|<cell|1>|<cell|>|<cell|>>|<row|<cell|Expert 2>|<cell|0>|<cell|1>|<cell|0>|<cell|>|<cell|>>>>> <space|1em><tabular*|<tformat|<cwith|1|-1|1|1|cell-lborder|1ln>|<cwith|1|-1|1|1|cell-halign|l>|<cwith|1|-1|1|1|cell-rborder|1ln>|<cwith|1|-1|2|2|cell-halign|l>|<cwith|1|-1|2|2|cell-rborder|1ln>|<cwith|1|-1|3|3|cell-halign|l>|<cwith|1|-1|3|3|cell-rborder|1ln>|<cwith|1|-1|4|4|cell-halign|l>|<cwith|1|-1|4|4|cell-rborder|1ln>|<cwith|1|-1|5|5|cell-halign|l>|<cwith|1|-1|5|5|cell-rborder|1ln>|<cwith|1|-1|6|6|cell-halign|l>|<cwith|1|-1|6|6|cell-rborder|1ln>|<cwith|1|-1|1|-1|cell-valign|c>|<cwith|1|1|1|-1|cell-tborder|1ln>|<cwith|1|1|1|-1|cell-bborder|1ln>|<cwith|2|2|1|-1|cell-bborder|1ln>|<cwith|3|3|1|-1|cell-bborder|1ln>|<table|<row|<cell|>|<cell|<math|p<rsub|1>>>|<cell|<math|p<rsub|2>>>|<cell|<math|p<rsub|3>>>|<cell|...>|<cell|<math|p<rsub|t>>>>|<row|<cell|Expert 1>|<cell|1>|<cell|0>|<cell|1>|<cell|>|<cell|>>|<row|<cell|Expert 2>|<cell|0>|<cell|1>|<cell|0>|<cell|>|<cell|>>>>>>|>
+
+  Computing the regret under this setting:
+
+  <\align*>
+    <tformat|<table|<row|<cell|<text|regret>>|<cell|=<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p<rsub|t>|)>-min<rsub|p\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|p|)>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<ell\><rsub|t>,p<rsub|t>|\<rangle\>>-min<rsub|i\<in\><around|{|1,...,N|}>> <big|sum><rsub|t=1><rsup|T>\<ell\><rsub|t><around|[|i|]>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T>1-min<rsub|i\<in\><around|{|1,...,N|}>> <big|sum><rsub|t=1><rsup|T>\<ell\><rsub|t><around|[|1|]>>>|<row|<cell|>|<cell|=<frac|T|2>>>>>
+  </align*>
+
+  The algorithm is performing poorly, getting the worst possible regret. We also notice that the regret is worse than our goal for the regret bound, which is <math|O<around|(|<sqrt|T>|)>>.<next-line><next-line><with|font-series|bold|Improving the Algorithm><next-line>How can we improve the algorithm? We identify two shortcomings of the FTL algorithm and propose to fix them.
+
+  <\enumerate>
+    <item>If the algorithm is deterministic, then the environment can simulate the algorithm and provide adversarial <math|f<rsub|t>>. Randomness should be added to the algorithm.
+
+    <item>We saw that frequently switching the selected expert hurt the performance. The algorithm should be more conservative about switching.
+  </enumerate>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-10|<tuple|1|6>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|auto-4|<tuple|3.1|2>>
+    <associate|auto-5|<tuple|3.2|3>>
+    <associate|auto-6|<tuple|3.3|4>>
+    <associate|auto-7|<tuple|4|5>>
+    <associate|auto-8|<tuple|5|5>>
+    <associate|auto-9|<tuple|6|6>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|table>
+      <tuple|normal|<surround|<hidden-binding|<tuple>|1>||>|<pageref|auto-10>>
+    </associate>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Online Convex Optimization Framework> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Reduction of Online Learning Problems to OCO> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|3.1<space|2spc>Online Linear Regression <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4>>
+
+      <with|par-left|<quote|1tab>|3.2<space|2spc>Expert Problem <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5>>
+
+      <with|par-left|<quote|1tab>|3.3<space|2spc>Sequential Investment <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6>>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Settings and Variants of OCO Framework> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-7><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|5<space|2spc>Comparison of Online Learning and Batch Supervised Learning> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-8><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|6<space|2spc>Follow the Leader (FTL) algorithm> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-9><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>

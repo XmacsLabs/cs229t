@@ -1,0 +1,289 @@
+<TMU|<tuple|1.1.0|2025.0.12>>
+
+<style|<tuple|generic|number-europe|british>>
+
+<\body>
+  <\hide-preamble>
+    <underset*|x\<sim\>\<gamma\>|\<bbb-E\>|g<around|(|x|)>>
+
+    <assign|underset*|<macro|signal1|signal2|signal3|<below|<arg|signal2>|<arg|signal1>><arg|signal3>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture # 16<next-line>Scribe: Chris Cundy, Ananya Kumar <htab|0pt>November 14, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  Last time, we discussed how the <with|font-family|tt|Follow the Leader> algorithm does not perform very well as an online convex optimization algorithm, and how we could introduce the <with|font-family|tt|Follow the Regularized Leader> algorithm to fix some of the shortcomings of FTL. In this lecture we will show the rates of FTRL on the concrete examples we discussed earlier to build some intuition. To use FTRL on the expert problem we will introduce the entropic regularizer, a useful regularizer when we have to make actions that are probability distributions.
+
+  Recall that on each timestep FTRL chooses
+
+  <\equation>
+    \<omega\><rsub|t>=<below|argmin|\<omega\>\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|\<omega\>|)>+<frac|1|\<eta\>><wide*|\<ell\><around|(|\<omega\>|)>|\<wide-underbrace\>><rsub|<with|math-font-family|rm|s.c>>,
+  </equation>
+
+  where <math|\<omega\>> is in the set of actions the algorithm can take, and <math|\<ell\>> is strongly convex with respect to some norm. (Good to expand what each term is here)
+
+  Now last time we proved that the regret at time <math|t>, <math|R<rsub|t>> is bounded as follows:
+
+  <\equation>
+    R<rsub|t>\<leq\><frac|D|\<eta\>>+\<eta\>*<big|sum><rsub|t=1><rsup|T><around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|\<omega\><rsub|t>|)>|\<\|\|\>><rsub|\<ast\>><rsup|2>,
+  </equation>
+
+  where <math|<around|\<\|\|\>|\<cdummy\>|\<\|\|\>><rsub|\<ast\>>> is the dual norm of the norm that <math|\<ell\>> is strongly convex with respect to and the parameter <math|D> is given by the range of values that the regularizer <math|\<varphi\>> can output:
+
+  <\equation>
+    D=<below|max|x\<in\>\<Omega\>> \<varphi\><around|(|x|)>-<below|<math-up|min>|x\<in\>\<Omega\>> \<varphi\><around|(|x|)>.
+  </equation>
+
+  So if we can show that the dual norm of the gradient is bounded, i.e. <math|<around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|\<omega\>|)>|\<\|\|\>><rsub|\<ast\>>\<leq\>G> for all <math|t> and <math|\<omega\>\<in\>\<Omega\>>, we can find the value of <math|\<eta\>> which gives the tightest bound. This is <math|\<eta\>=<sqrt|D/T*G<rsup|2>>> and substituting in we see
+
+  <\equation>
+    R<rsub|t>\<leq\><frac|D|\<eta\>>+\<eta\>*T*G<rsup|2>\<in\>\<cal-O\><around*|(|G<sqrt|T*D>|)>.<label|eq:rate>
+  </equation>
+
+  Today we will show concretely the values of <math|D,G>, etc on the problems we motivated our discussion of online learning with, and investigate which regularizers we might want to use.
+
+  <section|Online Regression>
+
+  We are given data points <math|<around|{|x\<in\>\<bbb-R\><rsup|d>:<around|\<\|\|\>|x|\<\|\|\>><rsub|2>\<leq\>1|}>> and a label <math|y<rsub|t>\<in\><around|[|-1,1|]>>. We can output a weight vector in <math|\<Omega\>=<around|{|\<omega\>:<around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2>\<leq\>1|}>>. This is a bit more concrete than when we introduced the problem last time, as we didn't have the norm-constraints on the variables.
+
+  We receive <math|<around|(|x<rsub|t>,y<rsub|t>|)>> and have <math|f<rsub|t><around|(|\<omega\>|)>=<tfrac|1|2><around|(|<around|\<langle\>|\<omega\>,x<rsub|t>|\<rangle\>>-y<rsub|t>|)><rsup|2>>. We choose the regularizer as <math|\<varphi\><around|(|\<omega\>|)>=<tfrac|1|2><around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2><rsup|2>> which is 1-strongly convex with respect to the <math|\<ell\><rsub|2>>-norm.
+
+  To see the strong convexity, we first argue that a differentiable function <math|\<varphi\><around|(|\<omega\>|)>> is <math|\<alpha\>>-strongly convex w.r.t. <math|\<ell\><rsub|2>> norm if and only if <math|\<varphi\><around|(|\<omega\>|)>-<frac|\<alpha\>|2><around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2><rsup|2>> is convex. This follows from rearranging: by definition, the convexity of <math|\<varphi\><around|(|\<omega\>|)>-<frac|\<alpha\>|2><around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2><rsup|2>> is equivalent to
+
+  <\align*>
+    <tformat|<table|<row|<cell|\<varphi\><around|(|\<omega\>|)>-<frac|\<alpha\>|2>\<\|\|\>\<omega\>\<\|\|\><rsub|2><rsup|2>-\<varphi\><around|(|\<omega\><rprime|'>|)>+<frac|\<alpha\>|2><around|\<\|\|\>|\<omega\><rprime|'>|\<\|\|\>><rsub|2><rsup|2>>|<cell|\<ge\><around|\<langle\>|\<nabla\>*\<varphi\><around|(|\<omega\>|)>-\<alpha\>*\<omega\>,\<omega\>-\<omega\><rprime|'>|\<rangle\>>>>|<row|<cell|\<Leftrightarrow\>\<varphi\><around|(|\<omega\>|)>-\<varphi\><around|(|\<omega\><rprime|'>|)>>|<cell|\<ge\><around|\<langle\>|\<nabla\>*\<varphi\><around|(|\<omega\>|)>,\<omega\>-\<omega\><rprime|'>|\<rangle\>>+<frac|\<alpha\>|2>\<\|\|\>\<omega\>*<around|\<\|\|\>|<rsub|2><rsup|2>+<frac|\<alpha\>|2>|\<\|\|\>>*\<omega\><rprime|'>\<\|\|\><rsub|2><rsup|2>-\<alpha\>*<around|\<langle\>|\<omega\>,\<omega\><rprime|'>|\<rangle\>>>>|<row|<cell|\<Leftrightarrow\>\<varphi\><around|(|\<omega\>|)>-\<varphi\><around|(|\<omega\><rprime|'>|)>>|<cell|\<ge\><around|\<langle\>|\<nabla\>*\<varphi\><around|(|\<omega\>|)>,\<omega\>-\<omega\><rprime|'>|\<rangle\>>+<frac|\<alpha\>|2>*<around|\<\|\|\>|\<omega\>-\<omega\><rprime|'>|\<\|\|\>><rsub|2><rsup|2>>>>>
+  </align*>
+
+  Now we can apply this since <math|<tfrac|1|2>\<\|\|\>\<omega\>\<\|\|\><rsub|2><rsup|2>-<tfrac|1|2><around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2><rsup|2>\<geq\>0> to conclude that <math|<frac|1|2><around|\<\|\|\>|\<omega\>|\<\|\|\>><rsub|2><rsup|2>> is <math|1>-strongly convex.
+
+  What is <math|G>? We will show that <math|G=2> in this case, using the fact that the dual norm of the <math|\<ell\><rsub|2>>-norm is the <math|\<ell\><rsub|2>>-norm:
+
+  <\equation>
+    <\eqsplit>
+      <tformat|<table|<row|<cell|<around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|\<omega\><rsub|t>|)>|\<\|\|\>><rsub|2>=<around|\<\|\|\>|x*<around|(|<around|\<langle\>|\<omega\><rsub|t>,x<rsub|t>|\<rangle\>>-y<rsub|t>|)>|\<\|\|\>><rsub|2>=>|<cell|<wide*|<around|\||<around|\<langle\>|\<omega\><rsub|t>,x<rsub|t>|\<rangle\>>-y<rsub|t>|\|>|\<wide-underbrace\>><rsub|\<leq\>2>\<cdot\><around|\<\|\|\>|x<rsub|t>|\<\|\|\>><rsub|2>>>|<row|<cell|\<leq\>>|<cell|2.>>>>
+    </eqsplit>
+  </equation>
+
+  Now <math|D> is <math|<math-up|max>\<varphi\><around|(|\<omega\>|)>-<math-up|min>\<varphi\><around|(|\<omega\>|)>>. So <math|D\<leq\>1/2-0=1/2>. This gives us a bound on the regret:
+
+  <\equation>
+    R<rsub|T>\<leq\>\<cal-O\><around*|(|<sqrt|T>|)>
+  </equation>
+
+  Recall the ‘batch to online reduction': we can convert a batch algorithm to an online one by feeding each data point sequentially to the online algorithm. This involves running the online system for <math|T> timesteps, getting average loss <math|R<rsub|T>/T>. For our regression case, this gives us an <math|\<cal-O\><around*|(|n<rsup|-1/2>|)>> rate for the loss, which is a reasonable rate. This is typically the best rate we can hope for without some special knowledge on the problem (such as realizability, etc). The fact that we get a reasonable rate should be an indication that we haven't made a big mistake along the way.
+
+  <section|Expert Problem>
+
+  Recall the expert problem, where we have <math|N> ‘experts'. At each timestep we output a probability distribution, describing a stochastic policy of the form ‘choose expert 1 with probability <math|p<rsub|1>>, expert 2 with probability <math|p<rsub|2>>', etc. We represent that choice of stochastic policy with a vector <math|p> which lies in the <math|N>-simplex <math|\<Delta\><around|(|N|)>>, i.e. we have an action space
+
+  <\equation>
+    \<Omega\>=\<Delta\><around|(|N|)>=<around*|{|p:<big|sum>p=1,0\<leq\>p\<leq\>1|}>.
+  </equation>
+
+  We receive a loss <math|f<rsub|t><around|(|p|)>=<around|\<langle\>|\<ell\><rsub|t>,p|\<rangle\>>> where <math|\<ell\><rsub|t>> is the loss vector <math|\<ell\><rsub|t>\<in\><around|[|0,1|]><rsup|N>>, i.e. <math|\<ell\><rsub|t>> quantifies how well each of the experts performed at step <math|t>. We will apply FTRL with two choices of the regularizer: the simple choice of the <math|\<ell\><rsub|2>>-norm, and the more problem-specific entropic regularizer. We will see that the second choice of the regularizer gives a better bound on the regret.
+
+  <subsection|<math|\<ell\><rsub|2>>-regularized>
+
+  If we use the <math|\<ell\><rsub|2>>-norm with a regularizer <math|\<varphi\><around|(|p|)>=<tfrac|1|2><around|\<\|\|\>|p|\<\|\|\>><rsub|2><rsup|2>> then as before this is strongly convex wrt the <math|\<ell\><rsub|2>>-norm. Computing <math|D>, we see
+
+  <\equation>
+    D=<below|sup|p\<in\>\<Omega\>>\<varphi\><around|(|p|)>-<below|inf|p\<in\>\<Omega\>>\<varphi\><around|(|p|)>\<leq\><below|sup|p\<in\>\<Delta\><around|(|N|)>><tfrac|1|2><around|\<\|\|\>|p|\<\|\|\>><rsub|2><rsup|2>\<leq\><frac|1|2>,
+  </equation>
+
+  as the sup over a simplex has to be at the vertices, and <math|<around|\<\|\|\>|p|\<\|\|\>><rsub|2>\<leq\><around|\<\|\|\>|p|\<\|\|\>><rsub|1>>. Turning to <math|G>, we see that
+
+  <\equation>
+    <around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|p<rsub|t>|)>|\<\|\|\>><rsub|2>=<around|\<\|\|\>|\<ell\><rsub|t>|\<\|\|\>><rsub|2>\<leq\><sqrt|N>*<space|2em><around|(|<text|as>p\<in\>\<bbb-R\><rsup|d>,p<rsub|i>\<leq\>1|)>.
+  </equation>
+
+  This holds because <math|\<ell\><rsub|t>\<in\><around|[|0,1|]><rsup|N>>. Plugging into equation <reference|eq:rate>, we achieve a rate of <math|\<cal-O\><around|(|<sqrt|N*T>|)>>. As discussed above, this is likely a ‘good' rate with respect to <math|T>. However, it is not a great rate in <math|N>. It isn't immediately clear why <math|<sqrt|N>> is a bad rate in <math|N>, but we will show soon that we are able to get <math|log N> dependence on <math|N> if we use a different regularizer. In some sense the worse rate that we achieve is because we use a regularizer that isn't very ‘compatible' with the actions. We can hope to do better by choosing a regularizer that fits with the constraint on <math|p> to lie in the <math|N>-simplex.
+
+  <subsection|Entropic Regularization>
+
+  Since <math|p> is a probability distribution, we might aim for a regularizer with an information-theoretic basis. We want to penalize <math|p> that are too certain, concentrating probability around a small number of experts. A natural choice is to penalize <math|p> if the entropy of <math|p> is too low.
+
+  <\equation>
+    \<varphi\><around|(|p|)>=-H<around|(|p|)>=<big|sum><rsub|i=1><rsup|N>p<around|(|i|)>*log p<around|(|i|)>.
+  </equation>
+
+  Now we can show that <math|\<varphi\><around|(|\<cdummy\>|)>> is 1-strongly convex with respect to the <math|\<ell\><rsub|1>>-norm: we want to show that
+
+  <\equation>
+    \<varphi\><around|(|p|)>-\<varphi\><around|(|q|)>\<geq\><around|\<langle\>|\<nabla\>*\<varphi\><around|(|q|)>,p-q|\<rangle\>>+<tfrac|1|2><around|\<\|\|\>|p-q|\<\|\|\>><rsup|2><rsub|1>.<label|eq:entreg-sc>
+  </equation>
+
+  First note that
+
+  <\equation>
+    \<nabla\>*\<varphi\><around|(|q|)>=<matrix|<tformat|<table|<row|<cell|log q<rsub|i>+1>>|<row|<cell|\<vdots\>>>|<row|<cell|log q<rsub|N>+1>>>>>.
+  </equation>
+
+  So we can re-arrange equation <reference|eq:entreg-sc> to get
+
+  <\equation>
+    <\eqsplit>
+      <tformat|<table|<row|<cell|<big|sum><rsub|i=1><rsup|N>p<rsub|i>*log p<rsub|i>-<big|sum><rsub|i=1><rsup|N>q<rsub|i>*log q<rsub|i>>|<cell|\<geq\><big|sum><rsub|i=1><rsup|N><around|(|log q<rsub|i>+1|)>\<cdot\><around|(|p<rsub|i>-q<rsub|i>|)>+<tfrac|1|2><around|\<\|\|\>|p-q|\<\|\|\>><rsub|1><rsup|2>>>|<row|<cell|.>|<cell|>>>>
+    </eqsplit>
+  </equation>
+
+  We can make further simplifications, as the <math|q<rsub|i>*log q<rsub|i>> cancels on both sides, and we know that <math|<big|sum>1\<cdot\><around|(|p<rsub|i>-q<rsub|i>|)>=0> since <math|p>, <math|q> are probability distributions. Finally we see that convexity of the entropic regularizer is equivalent to the following statement:
+
+  <\equation>
+    <wide*|<big|sum><rsub|i=1><rsup|N>p<rsub|i>*log <frac|p<rsub|i>|q<rsub|i>>|\<wide-underbrace\>><rsub|<math-up|KL><around|(|p\<\|\|\>q|)>>\<geq\><wide*|<tfrac|1|2><around|\<\|\|\>|p-q|\<\|\|\>><rsub|1><rsup|2>|\<wide-underbrace\>><rsub|<math-up|TV><around|(|p,q|)>>,
+  </equation>
+
+  which is true from the Pinsker inequality.
+
+  All that remains is to compute <math|D> and <math|G>:
+
+  <\equation>
+    D=<wide*|<below|sup|p\<in\>\<Omega\>>\<varphi\><around|(|p|)>|\<wide-underbrace\>><rsub|\<leq\>0*<text|as>\<varphi\>\<leq\>0>-<below|inf|p\<in\>\<Omega\>>\<varphi\><around|(|p|)>\<leq\>log N,
+  </equation>
+
+  because <math|H<around|(|p|)>\<leq\>log N>. Then for <math|G> we need to bound the gradient under the dual norm:
+
+  <\equation>
+    <around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|\<omega\><rsub|t>|)>|\<\|\|\>><rsub|\<ast\>><rsup|2>=<around|\<\|\|\>|\<ell\><rsub|t>|\<\|\|\>><rsub|\<infty\>>\<leq\>1,<space|2em><around|(|<text|so>G=1|)>.
+  </equation>
+
+  where the last part holds because <math|\<ell\><rsub|t>\<in\><around|[|0,1|]><rsup|N>>. Here we see that using the <math|\<ell\><rsub|\<infty\>>>-norm was useful as it allowed us to remove any <math|N> from <math|G>. Plugging in, we see that
+
+  <\equation>
+    R<rsub|t>\<leq\>\<cal-O\><around|(|G<sqrt|T*D>|)>=\<cal-O\><around|(|<sqrt|T*log N>|)>.
+  </equation>
+
+  It's interesting that we can get regret that's logarithmic in <math|N>, but why is this algorithm able to work, while the unregularized follow the leader algorithm doesn't work? In the following section we will gain some intuition for the behaviour of FTRL by calculating the updates in the expert problem.
+
+  <section|Computing the Updates for FTRL>
+
+  Let's take a look at what the FTRL algorithm with entropic regularization is actually doing. We begin by deriving a closed form for <math|p<rsub|t>>, the probability distribution over experts that we select at the <math|t<rsup|th>> step.
+
+  <\align*>
+    <tformat|<table|<row|<cell|p<rsub|t>>|<cell|=<below|argmin|p\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|p|)>+<frac|1|\<eta\>>*\<varphi\><around|(|p|)>>>|<row|<cell|>|<cell|=<below|argmin|p\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1><around|\<langle\>|l<rsub|i>,p|\<rangle\>>+<frac|1|\<eta\>>*\<varphi\><around|(|p|)>>>|<row|<cell|>|<cell|=<below|argmin|p\<in\>\<Omega\>> <around|\<langle\>|<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>,p|\<rangle\>>+<frac|1|\<eta\>>*\<varphi\><around|(|p|)>>>|<row|<cell|>|<cell|=<below|argmin|p\<in\>\<Omega\>> <around|\<langle\>|\<eta\>*<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>,p|\<rangle\>>-H<around|(|p|)>>>|<row|<cell|>|<cell|=<below|argmax|p\<in\>\<Omega\>> <around|\<langle\>|-\<eta\>*<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>,p|\<rangle\>>+H<around|(|p|)>>>|<row|<cell|>|<cell|>>>>
+  </align*>
+
+  In homework 0 we dervied the closed form to this using Lagrange multipliers. That is, <math|p<rsub|t>=<text|softmax><around|(|-\<eta\>*<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>|)>>. An alternative way we can do this is using Gibbs' variational principle. Gibbs variational principle is as follows, where <math|\<mu\>> and <math|\<gamma\>> are probability distributions:
+
+  <\equation*>
+    log <below|\<bbb-E\>|x\<sim\>\<mu\>>e<rsup|g<around|(|x|)>>=sup<rsub|\<gamma\>><around*|[|<underset*|x\<sim\>\<gamma\>|\<bbb-E\>|g<around|(|x|)>>-<text|KL><around|(|\<gamma\>\<\|\|\>\<mu\>|)>|]>
+  </equation*>
+
+  And the supremum is achieved when <math|\<gamma\><around|(|x|)>\<propto\>\<mu\><around|(|x|)>*e<rsup|f<around|(|x|)>>>. To apply this to our problem, select <math|\<mu\>> to be the uniform distribution over <math|<around|[|N|]>> and <math|\<gamma\>=p>. Define <math|g<around|(|j|)>=-\<eta\><around|(|<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>|)><rsub|j>>. Then, we have,
+
+  <\equation*>
+    <around*|\<langle\>|-\<eta\>*<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>,p|\<rangle\>>=<below|\<bbb-E\>|j\<sim\>p><around*|[|-\<eta\><around|(|<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>|)><rsub|j>|]>.
+  </equation*>
+
+  Additionally, we have,
+
+  <\align*>
+    <tformat|<table|<row|<cell|K*L<around|(|\<gamma\>\<\|\|\>\<mu\>|)>>|<cell|=<big|sum><rsub|i=1><rsup|N>p<rsub|i>*log <frac|p<rsub|i>|q<rsub|i>>>>|<row|<cell|>|<cell|=<big|sum><rsub|i=1><rsup|N>p<rsub|i>*log <frac|p<rsub|i>|1/N>>>|<row|<cell|>|<cell|=log N+<big|sum><rsub|i=1><rsup|N>p<rsub|i>*log p<rsub|i>>>|<row|<cell|>|<cell|=-H<around|(|p|)>+log N.>>>>
+  </align*>
+
+  Finally, we can compute the desired result, where <math|\<mu\>> and <math|g> are defined above:
+
+  <\align*>
+    <tformat|<table|<row|<cell|<below|argmax|p\<in\>\<Omega\>><around*|[|<around*|\<langle\>|-\<eta\>*<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>,p|\<rangle\>>+H<around|(|p|)>|]>=<below|argsup|p><around*|(|<underset*|x\<sim\>p|\<bbb-E\>|g<around|(|x|)>>-<text|KL><around|(|p\<\|\|\>\<mu\>|)>|)>+log N>>>>
+  </align*>
+
+  So by Gibbs variational result, the <math|argsup> is achieved when <math|p<rsub|j>\<propto\>exp <around|[|-\<eta\><around|(|<big|sum><rsub|i=1><rsup|t-1>l<rsub|i>|)><rsub|j>|]>>, which is precisely the softmax. This can be viewed as a <em|multiplicative weights update>. We begin with a uniform weight over all the experts. Whenever an expert makes a mistake, and incures loss <math|1>, we divide the weight of that expert by a factor of <math|exp <around|(|\<eta\>|)>> and re-normalize <math|p>. This is a very common procedure that is used in many algorithms in machine learning (e.g. boosting) and other fields.
+
+  <section|The ‘Convex to Linear Reduction'>
+
+  We will now tackle the more general problem of online convex optimization. Let <math|\<Omega\>> be a set of parameters. Let <math|G<rsub|\<Omega\>>> be a set of linear functions on <math|\<Omega\>>. By linear, we mean that for all <math|g\<in\>G<rsub|\<Omega\>>> there exists <math|a> s.t. <math|g<around|(|w|)>=<around|\<langle\>|a,w|\<rangle\>>> for all <math|w\<in\>\<Omega\>>. Suppose we have an online learning algorithm <math|A> that achieves regret upper bounded by <math|R<around|(|T|)>> on <math|G<rsub|\<Omega\>>>.
+
+  Now, suppose we have a set <math|F> of differentiable convex functions on <math|\<Omega\>> such that for all <math|f\<in\>F> and all <math|w\<in\>\<Omega\>>, <math|\<nabla\>*f<around|(|w|)>\<in\>G<rsub|\<Omega\>>>. We will show that we can achieve regret upper bounded by <math|R<around|(|T|)>> on <math|F>. Our high level approach will be to reduce this online convex setting to the online linear setting, by taking linear approximations. We will then upper bound the regret by the regret in the online linear setting. To refresh our memories about convex functions, we begin with a simple result on convex functions that we will use. From the first order characterization of convex functions,
+
+  <\equation*>
+    f<around|(|y|)>\<geq\>f<around|(|x|)>+<around|\<langle\>|\<nabla\>*f<around|(|x|)>,<around|(|y-x|)>|\<rangle\>>
+  </equation*>
+
+  With some manipulation, this gives us,
+
+  <\equation*>
+    f<around|(|x|)>-f<around|(|y|)>\<leq\><around|\<langle\>|\<nabla\>*f<around|(|x|)>,<around|(|x-y|)>|\<rangle\>>
+  </equation*>
+
+  In other words, we can upper bound the difference between function values using the gradient. This will allow us to bound the regret. We now give the online convex optimization algorithm that has regret <math|\<leq\>R<around|(|T|)>>.
+
+  On each iteration <math|t\<in\><around|[|T|]>>:
+
+  <\enumerate>
+    <item>Ask online linear algorithm <math|A> to pick action <math|w<rsub|t>>.
+
+    <item>Obtain a loss function <math|f<rsub|t>\<in\>F>.
+
+    <item>As usual in the online setting, we incur loss <math|f<rsub|t><around|(|w<rsub|t>|)>>.
+
+    <item>Construct a linear approximation to the loss <math|g<rsub|t><around|(|w|)>=<around|\<langle\>|\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)>,w|\<rangle\>>>.
+
+    <item>Give <math|g<rsub|t>> as the loss function to <math|A>.
+  </enumerate>
+
+  We can now prove that the regret of this algorithm is bounded by <math|R<around|(|T|)>>, beginning from the definition of regret.
+
+  <\align*>
+    <tformat|<table|<row|<cell|max<rsub|w> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w|)>>|<cell|\<leq\>max<rsub|w> <big|sum><rsub|t=1><rsup|T><around|\<langle\>|\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)>,<around|(|w<rsub|t>-w|)>|\<rangle\>>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T>g<rsub|t><around|(|w<rsub|t>|)>-g<rsub|t><around|(|w|)>>>|<row|<cell|>|<cell|\<leq\>R<around|(|T|)>>>>>
+  </align*>
+
+  Where the first step used the warm up result above on convex functions. If our regularization function <math|\<varphi\><around|(|w|)>=<around|\|||\|>*w<around|\|||\|><rsub|2>>, then this algorithm becomes online gradient descent. This is because,
+
+  <\equation*>
+    w<rsub|t>=<below|argmin|p\<in\>\<Omega\>> <rsub|w\<in\>\<Omega\>><big|sum><rsub|i=1><rsup|t-1><around|\<langle\>|\<nabla\>*f<rsub|i><around|(|w<rsub|i>|)>,w|\<rangle\>>+<frac|1|\<eta\>><around|\|||\|>*w<around|\|||\|><rsub|2>
+  </equation*>
+
+  We can show that the solution to this is:
+
+  <\equation*>
+    w<rsub|t>=<big|prod><rsub|\<Omega\>><around*|(|-\<eta\>*<big|sum><rsub|i=1><rsup|t-1>\<nabla\>*f<rsub|i><around|(|w<rsub|i>|)>|)>
+  </equation*>
+
+  where <math|\<Pi\><rsub|\<Omega\>>> projects the input to <math|\<Omega\>> (the projection is in <math|\<ell\><rsub|2>> norm). This can be viewed as doing gradient descent, starting from <math|w=0>, and then finally projecting the result onto <math|\<Omega\>>. Since we project after applying all the updates, this is known as lazy projection. This is in contrast to what we do in standard projected gradient descent, for example, where we project the parameters back into the constraint set at each step. That is known as eager projection.
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-2|<tuple|2|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-3|<tuple|3|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-4|<tuple|3.1|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-5|<tuple|3.2|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-6|<tuple|4|4|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-7|<tuple|5|5|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|eq:entreg-sc|<tuple|11|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|eq:rate|<tuple|4|?|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|rate|<tuple|4|?|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Online Regression> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Expert Problem> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|3.1<space|2spc><with|mode|<quote|math>|\<ell\><rsub|2>>-regularized <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4>>
+
+      <with|par-left|<quote|1tab>|3.2<space|2spc>Entropic Regularization <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5>>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Computing the Updates for FTRL> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|5<space|2spc>The ‘Convex to Linear Reduction'> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-7><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>
