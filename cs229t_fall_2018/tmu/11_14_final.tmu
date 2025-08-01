@@ -1,4 +1,4 @@
-<TMU|<tuple|1.1.0|2025.0.12>>
+<TMU|<tuple|1.1.0|2025.0.14>>
 
 <style|<tuple|generic|number-europe|british>>
 
@@ -22,7 +22,7 @@
   Recall that on each timestep FTRL chooses
 
   <\equation>
-    \<omega\><rsub|t>=<below|argmin|\<omega\>\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|\<omega\>|)>+<frac|1|\<eta\>><wide*|\<ell\><around|(|\<omega\>|)>|\<wide-underbrace\>><rsub|<with|math-font-family|rm|s.c>>,
+    \<omega\><rsub|t>=<below|arg min|\<omega\>\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|\<omega\>|)>+<frac|1|\<eta\>><wide*|\<ell\><around|(|\<omega\>|)>|\<wide-underbrace\>><rsub|<with|math-font-family|rm|s.c>>,
   </equation>
 
   where <math|\<omega\>> is in the set of actions the algorithm can take, and <math|\<ell\>> is strongly convex with respect to some norm. (Good to expand what each term is here)
@@ -98,7 +98,7 @@
   as the sup over a simplex has to be at the vertices, and <math|<around|\<\|\|\>|p|\<\|\|\>><rsub|2>\<leq\><around|\<\|\|\>|p|\<\|\|\>><rsub|1>>. Turning to <math|G>, we see that
 
   <\equation>
-    <around|\<\|\|\>|\<nabla\>*f<rsub|t><around|(|p<rsub|t>|)>|\<\|\|\>><rsub|2>=<around|\<\|\|\>|\<ell\><rsub|t>|\<\|\|\>><rsub|2>\<leq\><sqrt|N>*<space|2em><around|(|<text|as>p\<in\>\<bbb-R\><rsup|d>,p<rsub|i>\<leq\>1|)>.
+    <around|\<\|\|\>|\<nabla\>f<rsub|t><around|(|p<rsub|t>|)>|\<\|\|\>><rsub|2>=<around|\<\|\|\>|\<ell\><rsub|t>|\<\|\|\>><rsub|2>\<leq\><sqrt|N>*<space|2em><around|(|<text|as>p\<in\>\<bbb-R\><rsup|d>,p<rsub|i>\<leq\>1|)>.
   </equation>
 
   This holds because <math|\<ell\><rsub|t>\<in\><around|[|0,1|]><rsup|N>>. Plugging into equation <reference|eq:rate>, we achieve a rate of <math|\<cal-O\><around|(|<sqrt|N*T>|)>>. As discussed above, this is likely a ‘good' rate with respect to <math|T>. However, it is not a great rate in <math|N>. It isn't immediately clear why <math|<sqrt|N>> is a bad rate in <math|N>, but we will show soon that we are able to get <math|log N> dependence on <math|N> if we use a different regularizer. In some sense the worse rate that we achieve is because we use a regularizer that isn't very ‘compatible' with the actions. We can hope to do better by choosing a regularizer that fits with the constraint on <math|p> to lie in the <math|N>-simplex.
@@ -255,16 +255,15 @@
 
 <\references>
   <\collection>
-    <associate|auto-1|<tuple|1|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-2|<tuple|2|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-3|<tuple|3|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-4|<tuple|3.1|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-5|<tuple|3.2|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-6|<tuple|4|4|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-7|<tuple|5|5|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:entreg-sc|<tuple|11|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:rate|<tuple|4|?|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|rate|<tuple|4|?|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|auto-4|<tuple|3.1|2>>
+    <associate|auto-5|<tuple|3.2|3>>
+    <associate|auto-6|<tuple|4|4>>
+    <associate|auto-7|<tuple|5|5>>
+    <associate|eq:entreg-sc|<tuple|11|3>>
+    <associate|eq:rate|<tuple|4|1>>
   </collection>
 </references>
 

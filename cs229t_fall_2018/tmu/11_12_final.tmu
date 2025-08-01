@@ -1,8 +1,12 @@
-<TMU|<tuple|1.1.0|2025.0.12>>
+<TMU|<tuple|1.1.0|2025.0.14>>
 
 <style|<tuple|generic|british>>
 
 <\body>
+  <\hide-preamble>
+    <assign|cancel|<macro|var|<arg|var>>>
+  </hide-preamble>
+
   <\padded-center>
     <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
   </padded-center>
@@ -115,7 +119,7 @@
     f<around|(|x|)>-f<around|(|y|)>\<simeq\><around|\<langle\>|\<nabla\>*f<around|(|y|)>,x-y|\<rangle\>>+<around|\<langle\>|x-y,\<nabla\><rsup|2>*f<around|(|y|)>*<around|(|x-y|)>|\<rangle\>>+\<ldots\>
   </equation*>
 
-  <nbsp><next-line><no-indent>The following notation will be helpful for the application of the upcoming lemma. Let
+  <no-indent>The following notation will be helpful for the application of the upcoming lemma. Let
 
   <\equation*>
     F<around|(|w|)>\<triangleq\><big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>+<frac|1|\<eta\>>*\<phi\><around|(|w|)>
@@ -187,11 +191,7 @@
     and
 
     <\equation>
-      <label|eq:three>
-
-      <\eqsplit>
-        <tformat|<table|<row|<cell|f<around|(|w|)>-f<around|(|w<rprime|'>|)>>|<cell|\<leq\><around|\||<around|\<langle\>|\<nabla\>*f<around|(|w|)>,w-w<rprime|'>|\<rangle\>>|\|>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2>\<cdot\><sqrt|<frac|1|\<alpha\>>(f<around|(|w|)>-f<around|(|w<rprime|'>|)>>>>>>
-      </eqsplit>
+      <tabular|<tformat|<table|<row|<cell|f<around|(|w|)>-f<around|(|w<rprime|'>|)>>|<cell|\<leq\><around|\||<around|\<langle\>|\<nabla\>*f<around|(|w|)>,w-w<rprime|'>|\<rangle\>>|\|>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2>\<cdot\><sqrt|<frac|1|\<alpha\>>(f<around|(|w|)>-f<around|(|w<rprime|'>|)>>>>>>><label|eq:three>
     </equation>
 
     <\equation*>
@@ -278,7 +278,7 @@
 
     <\equation*>
       <\eqsplit>
-        <tformat|<table|<row|<cell|<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-arg min<rsub|w> <big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w|)>>|<cell|\<geq\>f<rsub|0><around|(|w<rsub|0>|)>+<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>+f<rsub|0><around|(|w<rsub|0>|)>-f<rsub|0><around|(|w<rsup|\<ast\>>|)>.>>>>
+        <tformat|<table|<row|<cell|<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-arg min<rsub|w> <big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w|)>\<geq\>>|<cell|f<rsub|0><around|(|w<rsub|0>|)>+<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>>>|<row|<cell|=>|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>+f<rsub|0><around|(|w<rsub|0>|)>-f<rsub|0><around|(|w<rsup|\<ast\>>|)>.>>>>
       </eqsplit>
     </equation*>
 
@@ -298,7 +298,7 @@
 
     <\equation*>
       <\eqsplit>
-        <tformat|<table|<row|<cell|R>|<cell|\<leq\>f<rsub|0><around|(|w<rsup|\<ast\>>|)>-f<rsub|0><around|(|w<rsub|1>|)>+\<eta\>*<big|sum><rsub|t=0><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>>>|<row|<cell|>|<cell|\<leq\><frac|D|\<eta\>>+\<eta\>*<big|sum><rsub|t=0><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>.>>>>
+        <tformat|<table|<row|<cell|R>|<cell|\<leq\>f<rsub|0><around|(|w<rsup|\<ast\>>|)>-f<rsub|0><around|(|w<rsub|1>|)>+\<eta\>*<big|sum><rsub|t=0><rsup|T>*<around*|\<\|\|\>|\<nabla\>f<rsub|t><around|(|w<rsub|t>|)>|\<\|\|\>><rsup|2><rsub|\<ast\>>>>|<row|<cell|>|<cell|\<leq\><frac|D|\<eta\>>+\<eta\>*<big|sum><rsub|t=0><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>.>>>>
       </eqsplit>
     </equation*>
 
@@ -315,19 +315,19 @@
 
 <\references>
   <\collection>
-    <associate|auto-1|<tuple|1|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-2|<tuple|2|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|auto-3|<tuple|3|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|bound|<tuple|3|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:BTL_regret|<tuple|2|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:one|<tuple|5|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:strong_convexity_def|<tuple|4|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:three|<tuple|8|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:two|<tuple|6|3|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:w_t_definition|<tuple|1|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|eq:w_t_definition_FTRL|<tuple|3|2|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|lemma:BTL|<tuple|1|1|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
-    <associate|lemma:general_norm|<tuple|5|4|../.local/share/liiilabs/texts/scratch/no_name_70.tm>>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|bound|<tuple|3|3>>
+    <associate|eq:BTL_regret|<tuple|2|1>>
+    <associate|eq:one|<tuple|5|3>>
+    <associate|eq:strong_convexity_def|<tuple|4|2>>
+    <associate|eq:three|<tuple|8|3>>
+    <associate|eq:two|<tuple|6|3>>
+    <associate|eq:w_t_definition|<tuple|1|1>>
+    <associate|eq:w_t_definition_FTRL|<tuple|3|2>>
+    <associate|lemma:BTL|<tuple|1|1>>
+    <associate|lemma:general_norm|<tuple|5|4>>
   </collection>
 </references>
 

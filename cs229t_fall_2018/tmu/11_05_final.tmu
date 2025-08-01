@@ -1,4 +1,4 @@
-<TMU|<tuple|1.1.0|2025.0.12>>
+<TMU|<tuple|1.1.0|2025.0.14>>
 
 <style|<tuple|generic|number-europe|british>>
 
@@ -75,17 +75,17 @@
 
   We now prove a theorem of this flavor.
 
-  <subsubsection*|Assumptions>
+  <\assumption>
+    We make the following three assumptions:
 
-  We make the following three assumptions:
+    <\enumerate>
+      <item><math|P\<in\>G>.
 
-  <\enumerate>
-    <item><math|P\<in\>G>.
+      <item><math|\<forall\>\<theta\>>, <math|P<rsub|\<theta\>>> has density <math|p<rsub|\<theta\>>>.
 
-    <item><math|\<forall\>\<theta\>>, <math|P<rsub|\<theta\>>> has density <math|p<rsub|\<theta\>>>.
-
-    <item><math|\<forall\>\<theta\><rsub|1>,\<theta\><rsub|2>,log p<rsub|\<theta\><rsub|1>>-log p<rsub|\<theta\><rsub|2>>\<in\>F>.
-  </enumerate>
+      <item><math|\<forall\>\<theta\><rsub|1>,\<theta\><rsub|2>,log p<rsub|\<theta\><rsub|1>>-log p<rsub|\<theta\><rsub|2>>\<in\>F>.
+    </enumerate>
+  </assumption>
 
   The last assumption says the discriminator class is powerful enough. In some cases (such as an injective neural network), we can enforce the last assumption. If the network can approximate the logarithm of density then we can add another layer to enable the network to approximate differences between log densities.
 
@@ -94,13 +94,13 @@
   We make the following claims for all <math|P,Q\<in\>G>:
 
   <\enumerate>
-    <item><math|K*L*<around|(|P<around|\|||\|>*Q|)>+K*L*<around|(|Q<around|\|||\|>*P|)>\<leq\>W<rsub|F><around|(|P,Q|)>>.
+    <item><math|KL*<around|(|P<around|\|||\|>*Q|)>+KL*<around|(|Q<around|\|||\|>*P|)>\<leq\>W<rsub|F><around|(|P,Q|)>>.
 
     <item>If we additionally assume that <math|\<forall\>f\<in\>F>, <math|f> is <math|L>-Lipschitz,then <math|W<rsub|F><around|(|P,Q|)>\<leq\>L\<cdot\>W<rsub|1><around|(|P,Q|)>>.
 
-    <item>Suppose <math|\<chi\>> (the probability space of <math|P,Q>) is bounded, i.e., <math|\<forall\>x\<in\>\<chi\>,<around|\|||\|>*x<around|\|||\|><rsub|2>\<leq\>D>, then <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>D<rsup|2>\<cdot\>K*L*<around|(|P<around|\|||\|>*Q|)>>, where <math|\<lesssim\>> hides only universal constants.
+    <item>Suppose <math|\<chi\>> (the probability space of <math|P,Q>) is bounded, i.e., <math|\<forall\>x\<in\>\<chi\>,<around|\|||\|>*x<around|\|||\|><rsub|2>\<leq\>D>, then <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>D<rsup|2>\<cdot\>KL*<around|(|P<around|\|||\|>*Q|)>>, where <math|\<lesssim\>> hides only universal constants.
 
-    <item>If we additionally assume that <math|\<forall\>\<theta\>>, the parameterized generator function <math|G<rsub|\<theta\>>> is <math|K>-Lipschitz, then we have <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>K<rsup|2>\<cdot\>K*L*<around|(|P<around|\|||\|>*Q|)>>.<next-line><with|font-shape|italic|Comment>: Note this bound now depends on the property of the generator. Intuitively, the “nicer" (more Lipschitz) the generator is, the better the bound gets. This bound improves upon the bound in <with|font-series|bold|Claim 3> (proving that <math|K<rsup|2>\<lesssim\>D<rsup|2>> is beyond the scope of this lecture).
+    <item>If we additionally assume that <math|\<forall\>\<theta\>>, the parameterized generator function <math|G<rsub|\<theta\>>> is <math|K>-Lipschitz, then we have <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>K<rsup|2>\<cdot\>KL*<around|(|P<around|\|||\|>*Q|)>>.<next-line><with|font-shape|italic|Comment>: Note this bound now depends on the property of the generator. Intuitively, the “nicer" (more Lipschitz) the generator is, the better the bound gets. This bound improves upon the bound in <with|font-series|bold|Claim 3> (proving that <math|K<rsup|2>\<lesssim\>D<rsup|2>> is beyond the scope of this lecture).
 
     <item>Suppose <math|\<forall\>x\<in\>\<chi\>,<around|\|||\|>*x<around|\|||\|><rsub|2>\<leq\>D>, and <math|\<forall\>f\<in\>F>, <math|f> is <math|L>-Lipschitz, then
 
@@ -114,7 +114,7 @@
   <\enumerate>
     <item>Suppose <math|P,Q> have densities <math|p,q>.
 
-    <align*|<tformat|<table|<row|<cell|W<rsub|F><around|(|P,Q|)>>|<cell|=sup<rsub|f\<in\>F><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>>>|<row|<cell|>|<cell|\<geq\>\<bbb-E\><rsub|P>*<around|[|log p-log q|]>-\<bbb-E\><rsub|Q>*<around|[|log p-log q|]>>>|<row|<cell|>|<cell|=\<bbb-E\><rsub|P><around|[|log <around*|(|<frac|p|q>|)>|]>+\<bbb-E\><rsub|Q><around|[|log <around*|(|<frac|q|p>|)>|]>>>|<row|<cell|>|<cell|=K*L*<around|(|P<around|\|||\|>*Q|)>+K*L*<around|(|Q<around|\|||\|>*P|)>.>>>>>
+    <align*|<tformat|<table|<row|<cell|W<rsub|F><around|(|P,Q|)>>|<cell|=sup<rsub|f\<in\>F><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>>>|<row|<cell|>|<cell|\<geq\>\<bbb-E\><rsub|P>*<around|[|log p-log q|]>-\<bbb-E\><rsub|Q>*<around|[|log p-log q|]>>>|<row|<cell|>|<cell|=\<bbb-E\><rsub|P><around|[|log <around*|(|<frac|p|q>|)>|]>+\<bbb-E\><rsub|Q><around|[|log <around*|(|<frac|q|p>|)>|]>>>|<row|<cell|>|<cell|=KL*<around|(|P<around|\|||\|>*Q|)>+KL*<around|(|Q<around|\|||\|>*P|)>.>>>>>
 
     The inequality is true because <math|log p-log q\<in\>F>.
 
@@ -175,9 +175,7 @@
     <item>To prove this claim, we need two more theorems:
 
     <\theorem>
-      [Bobkov-Gotze Theorem]
-
-      Suppose distribution <math|P> satisfies that for all <math|1>-Lipschitz functions <math|f>, <math|x\<sim\>P>,<math|f<around|(|x|)>> is a sub-Gaussian distribution with variance proxy <math|\<sigma\><rsup|2>>, then
+      [Bobkov-Gotze Theorem] Suppose distribution <math|P> satisfies that for all <math|1>-Lipschitz functions <math|f>, <math|x\<sim\>P>,<math|f<around|(|x|)>> is a sub-Gaussian distribution with variance proxy <math|\<sigma\><rsup|2>>, then
 
       <\equation*>
         \<forall\>Q,W<rsub|1><around|(|P,Q|)><rsup|2>\<leq\>2*\<sigma\><rsup|2>*K*L*<around|(|P<around|\|||\|>*Q|)>.
@@ -185,9 +183,7 @@
     </theorem>
 
     <\theorem>
-      [Gaussian Concentration Theorem]
-
-      Suppose <math|Z\<sim\>N<around|(|0,I<rsub|k\<times\>k>|)>> and <math|g:\<bbb-R\><rsup|k>\<rightarrow\>\<bbb-R\>> is <math|L>-Lipschitz, then <math|g<around|(|Z|)>> is sub-Gaussian with variance proxy <math|L<rsup|2>>.
+      [Gaussian Concentration Theorem] Suppose <math|Z\<sim\>N<around|(|0,I<rsub|k\<times\>k>|)>> and <math|g:\<bbb-R\><rsup|k>\<rightarrow\>\<bbb-R\>> is <math|L>-Lipschitz, then <math|g<around|(|Z|)>> is sub-Gaussian with variance proxy <math|L<rsup|2>>.
     </theorem>
 
     To prove <with|font-series|bold|Claim 4>, we let <math|x\<sim\>P=G<rsub|\<theta\>><around|(|Z|)>>. Since <math|P> is <math|K>-Lipschitz, for any <math|1>-Lipschitz function <math|f>, <math|f\<circ\>G<rsub|\<theta\>><around|(|Z|)>> is <math|K>-Lipschitz. By Gaussian Concentration Theorem, <math|f<around|(|x|)>=f<around|(|G<rsub|\<theta\>><around|(|Z|)>|)>> is sub-Gaussian with variance proxy <math|K<rsup|2>>. By Bobkov-Gotze Theorem,
@@ -215,21 +211,27 @@
 
   One example of an online learning problem is spam detection. It can be formulated as an online classification (or regression) task:
 
-  <\specified-algorithm|Spam Detection>
-    <\algo-procedure|Spam Detection|>
-      <\algo-for|<math|t\<leftarrow\>1> to <math|T>>
-        <algo-state|Learner receives some email <math|x<rsub|t>\<in\>X>.>
+  <\specified-algorithm>
+    Spam Detection
 
-        <algo-state|Learner predicts <math|<wide|y|^><rsub|t>\<in\>Y> (whether it is spam). (<math|<wide|y|^><rsub|t>=\<cal-A\><around|(|x<rsub|1>,\<ldots\>,x<rsub|t>,y<rsub|1>,\<ldots\>,y<rsub|t-1>|)>>.)>
+    <\numbered>
+      <\algo-procedure|Spam Detection|>
+        <\algo-for|<math|t\<leftarrow\>1> to <math|T>>
+          <algo-state|Learner receives some email <math|x<rsub|t>\<in\>X>.>
 
-        <algo-state|Learner sees true label <math|y<rsub|t>\<in\>Y> (maybe adversarially chosen).>
+          <algo-state|Learner predicts <math|<wide|y|^><rsub|t>\<in\>Y> (whether it is spam). (<math|<wide|y|^><rsub|t>=\<cal-A\><around|(|x<rsub|1>,\<ldots\>,x<rsub|t>,y<rsub|1>,\<ldots\>,y<rsub|t-1>|)>>.)>
 
-        <algo-state|Learner suffers loss <math|l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>.>
-      </algo-for>
-    </algo-procedure>
+          <algo-state|Learner sees true label <math|y<rsub|t>\<in\>Y> (maybe adversarially chosen).>
+
+          <algo-state|Learner suffers loss <math|l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>.>
+        </algo-for>
+      </algo-procedure>
+    </numbered>
+  <|specified-algorithm>
+    \;
   </specified-algorithm>
 
-  \ How should we evaluate an algorithm for an online learning problem? We can sum up the losses at each time step: <math|<big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>, but the issue is that the environment can simply return <math|y<rsub|t>\<ne\><wide|y|^><rsub|t>>. The algorithm would get loss <math|\<Theta\><around|(|T|)>> and there is nothing better it can do. Instead, we compare how well the algorithm does with a baseline: Let <math|H> be a set of models <math|X\<rightarrow\>Y>. We define
+  How should we evaluate an algorithm for an online learning problem? We can sum up the losses at each time step: <math|<big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>, but the issue is that the environment can simply return <math|y<rsub|t>\<ne\><wide|y|^><rsub|t>>. The algorithm would get loss <math|\<Theta\><around|(|T|)>> and there is nothing better it can do. Instead, we compare how well the algorithm does with a baseline: Let <math|H> be a set of models <math|X\<rightarrow\>Y>. We define
 
   <\equation*>
     <math-up|Regret>=<big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>-min<rsub|h\<in\>H> <big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,h<around|(|x<rsub|t>|)>|)>.
@@ -250,10 +252,9 @@
   <\collection>
     <associate|auto-1|<tuple|1|1>>
     <associate|auto-2|<tuple|2|1>>
-    <associate|auto-3|<tuple|2|1>>
-    <associate|auto-4|<tuple|3|2>>
-    <associate|auto-5|<tuple|5|2>>
-    <associate|auto-6|<tuple|3|4>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|auto-4|<tuple|5|2>>
+    <associate|auto-5|<tuple|3|3>>
     <associate|footnote-1|<tuple|1|1>>
     <associate|footnote-2|<tuple|2|1>>
     <associate|footnr-1|<tuple|1|1>>
@@ -268,13 +269,11 @@
 
       <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Restricted Approximability> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
 
-      <with|par-left|<quote|2tab>|Assumptions <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3>>
+      <with|par-left|<quote|2tab>|Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3>>
 
-      <with|par-left|<quote|2tab>|Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4>>
+      <with|par-left|<quote|2tab>|Proof Sketches for Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4>>
 
-      <with|par-left|<quote|2tab>|Proof Sketches for Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5>>
-
-      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>General Overview of Online Learning and Bandit Problems> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6><vspace|0.5fn>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>General Overview of Online Learning and Bandit Problems> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
     </associate>
   </collection>
 </auxiliary>
