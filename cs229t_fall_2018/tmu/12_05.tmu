@@ -1,0 +1,481 @@
+<TMU|<tuple|1.1.0|2025.0.15>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|reg|<macro|regret>>
+
+    <assign|E|<macro|\<bbb-E\>>>
+
+    <assign|argmin|<macro|var1|<below|argmin|<arg|var1>>>>
+
+    <assign|argmax|<macro|var1|<below|argmax|<arg|var1>>>>
+
+    <assign|E*|<macro|var1|\<bbb-E\><around*|[|<arg|var1>|]>>>
+
+    <assign|norm|<macro|var1|<around*|\<\|\|\>|<arg|var1>|\<\|\|\>>>>
+
+    \;
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture 20<next-line>Scribe: Chris Lin, Anand Avati <htab|0pt>December 05, 2018
+
+  \;
+
+  <vspace*|1fn><section|Review and Overview>
+
+  In the last lecture, we introduced the general bandit problem in the Bayesian setting. Recall the following problem setup.
+
+  <\itemize>
+    <item>Let <math|\<Theta\>> be the model parameter space and <math|\<theta\><rsup|\<ast\>>> the ground truth model parameter. Furthermore, let <math|Q> be the prior distribution of <math|\<theta\><rsup|\<ast\>>>, i.e., <math|\<theta\><rsup|\<ast\>>\<sim\>Q>. Unless otherwise stated, we assume <math|\<Theta\>> to be a finite set.
+
+    <item>Let <math|\<cal-A\>> be the action space. Unless otherwise stated, we assume <math|\<cal-A\>> to be a finite set.
+
+    <item>Let <math|D<around|(|a,\<theta\>|)>> be the distribution of loss for <math|a\<in\>\<cal-A\>> and <math|\<theta\>\<in\>\<Theta\>>.
+
+    <item>At iteration <math|t>, if action <math|A<rsub|t>> is played, we observe the loss <math|L<rsub|A<rsub|t>,\<theta\><rsup|\<ast\>>>\<sim\>D<around|(|A<rsub|t>,\<theta\><rsup|\<ast\>>|)>>. For notational ease, we define <math|L<rsub|t>\<triangleq\>L<rsub|A<rsub|t>,\<theta\><rsup|\<ast\>>>>. The uppercase notation of <math|A<rsub|t>> emphasizes that <math|A<rsub|t>> is a random variable.
+
+    <item>The optimal action is a function <math|a<rsup|\<ast\>>:\<Theta\>\<rightarrow\>\<cal-A\>> defined as
+
+    <\equation*>
+      a<rsup|\<ast\>><around|(|\<theta\>|)>=<argmin|a\<in\>\<cal-A\>><below|<E>|L\<sim\>D<around|(|a,\<theta\>|)>><rsub|><around|[|L|]>.
+    </equation*>
+
+    With this, we also define the optimal action at the ground truth parameter
+
+    <\equation*>
+      A<rsup|\<ast\>>=a<rsup|\<ast\>><around|(|\<theta\><rsup|\<ast\>>|)>.
+    </equation*>
+
+    <item>Let <math|A<rsub|1>,...,A<rsub|T>> be the actions played at iterations <math|1,...,T>. Define the regret as
+
+    <\equation*>
+      <reg>=<big|sum><rsub|t=1><rsup|T><E><around*|[|L<rsub|t>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>|]>
+    </equation*>
+
+    where the expectation is taken over all the random variables. In the Bayesian setting, the ground truth parameter <math|\<theta\><rsup|\<ast\>>>, the actions <math|A<rsub|1>,...,A<rsub|T>>, and the losses <math|L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>,L<rsub|1>,...,L<rsub|T>> are all random variables.
+  </itemize>
+
+  We also described Thompson sampling for the general bandit problem in the Bayesian setting. At iteration <math|t>, the algorithm proceeds as:
+
+  <\enumerate-numeric>
+    <item>Define <math|f<rsub|t-1>> as the collection of random variables observed so far. That is
+
+    <\equation*>
+      f<rsub|t-1>=<around|{|A<rsub|1>,L<rsub|1>,...,A<rsub|t-1>,L<rsub|t-1>|}>.
+    </equation*>
+
+    <item>Compute
+
+    <\equation*>
+      P<rsub|t><around|(|\<theta\>|)>=Pr <around|(|\<theta\><rsup|\<ast\>>=\<theta\>\|f<rsub|t-1>|)>
+    </equation*>
+
+    which is the posterior distribution of <math|\<theta\><rsup|\<ast\>>\|f<rsub|t-1>>.
+
+    <item>Sample <math|\<theta\><rsub|t>> from <math|P<rsub|t>>.
+
+    <item>Play the action <math|a<rsup|\<ast\>><around|(|\<theta\><rsub|t>|)>>.
+  </enumerate-numeric>
+
+  Our goal is to provide a bound on the regret of Thompson sampling. To this end, we introduced some background on information theory. Let <math|\<cal-X\>,\<cal-Y\>> be finite sets, and <math|X,Y> be random variables over <math|\<cal-X\>,\<cal-Y\>>, respectively. We have the following definitions.
+
+  <\itemize>
+    <item>The entropy of <math|X> is
+
+    <\equation*>
+      H<around|(|X|)>=-<big|sum><rsub|x\<in\>\<cal-X\>>Pr <around|(|X=x|)>*log Pr <around|(|X=x|)>.
+    </equation*>
+
+    <item>The conditional entropy of <math|X\|Y> is
+
+    <\equation*>
+      H<around|(|X\|Y|)>=<big|sum><rsub|y\<in\>\<cal-Y\>>H*<around|(|X\|Y=y|)>*Pr <around|(|Y=y|)>
+    </equation*>
+
+    <item>The mutual information of <math|X> and <math|Y> is
+
+    <\equation*>
+      I<around|(|X;Y|)>=H<around|(|X|)>-H<around|(|X\|Y|)>
+    </equation*>
+  </itemize>
+
+  We also have the following facts.
+
+  <with|font-series|bold|Fact 1.> <math|0\<le\>H<around|(|X|)>\<le\>log <around|\||X|\|>>.
+
+  <with|font-series|bold|Fact 2.<label|fact2>> (Properties of entropy and mutual information)
+
+  <\itemize>
+    <item><math|H<around|(|X\|Y|)>=H<around|(|<around|(|X,Y|)>|)>-H<around|(|Y|)>>.
+
+    <item><math|I<around|(|X;Y|)>=I<around|(|Y;X|)>=H<around|(|X|)>+H<around|(|Y|)>-H<around|(|<around|(|X,Y|)>|)>>.
+
+    <item><math|I<around|(|X;Y|)>\<ge\>0>, which is equivalent to <math|H<around|(|X\|Y|)>\<le\>H<around|(|X|)>>.
+
+    <item><math|I<around|(|X;Y|)>\<le\>H<around|(|X|)>>, which is equivalent to <math|H<around|(|X\|Y|)>\<ge\>0>.
+
+    <item><math|I<around|(|X;Y|)>=0> if and only if <math|X> and <math|Y> are independent.
+  </itemize>
+
+  In this lecture, we will finish our background introduction to information theory (Section 2), provide a bound on the regret of Thompson sampling and apply the bound to specific examples (Section 3), as well as summarize the course (Section 4).
+
+  <section|Information Theory (Continued from Lecture 19)>
+
+  We have the following definition for and a fact about conditional mutual information.
+
+  <\definition>
+    <label|cond_mi>Let <math|X,Y,Z> be random variables. The conditional mutual information of <math|X,Y> given <math|Z> is
+
+    <\equation*>
+      I<around|(|X;Y\|Z|)>=H<around|(|X\|Z|)>-H<around|(|X\|Y,Z|)>.
+    </equation*>
+  </definition>
+
+  <with|font-series|bold|Fact 3.> (Chain rule for conditional mutual information)
+
+  Let <math|X,Y<rsub|1>,...,Y<rsub|n>> be random variables. Then
+
+  <\equation*>
+    I<around|(|X;<around|(|Y<rsub|1>,...,Y<rsub|n>|)>|)>=I<around|(|X;Y<rsub|1>|)>+I<around|(|X;Y<rsub|2>\|Y<rsub|1>|)>+\<cdots\>+I<around|(|X;Y<rsub|n>\|Y<rsub|1>,...,Y<rsub|n-1>|)>.
+  </equation*>
+
+  <\proof>
+    By applying the definition of conditional mutual information to each term on the RHS, we obtain
+
+    <\align*>
+      <tformat|<table|<row|<cell|>|<cell|I<around|(|X;Y<rsub|1>|)>+I<around|(|X;Y<rsub|2>\|Y<rsub|1>|)>+\<cdots\>+I<around|(|X;Y<rsub|n>\|Y<rsub|1>,...,Y<rsub|n-1>|)>>>|<row|<cell|>|<cell|=<around|[|H<around|(|X|)>-H<around|(|X\|Y<rsub|1>|)>|]>+<around|[|H<around|(|X\|Y<rsub|1>|)>-H<around|(|X\|Y<rsub|1>,Y<rsub|2>|)>|]>)+\<cdots\>>>|<row|<cell|>|<cell|+<around|[|H<around|(|X\|Y<rsub|1>,...,Y<rsub|n-1>|)>-H<around|(|X\|Y<rsub|1>,...,Y<rsub|n>|)>|]>>>|<row|<cell|>|<cell|=H<around|(|X|)>-H<around|(|X\|Y<rsub|1>,...,Y<rsub|n>|)>>>|<row|<cell|>|<cell|=I<around|(|X;<around|(|Y<rsub|1>,...,Y<rsub|n>|)>|)>>>>>
+    </align*>
+
+    where the second equality comes from recognizing a telescoping sum, and the last equality from the definition of mutual information.
+  </proof>
+
+  It would be useful to relate mutual information to other distribution distance measures. We have the relationship between mutual information and KL divergence in the following fact.
+
+  <with|font-series|bold|><with|font-series|bold|Fact 4.> Let <math|X,Y> be random variables, and <math|P<rsub|Y>,P<rsub|X>> their respective marginal distributions. Then
+
+  <\equation*>
+    I<around|(|X;Y|)>=<E><rsub|y\<sim\>P<rsub|Y>><around|[|K*L*<around|(|P<rsub|X\|Y=y><around|\|||\|>*P<rsub|X>|)>|]>
+  </equation*>
+
+  <\proof>
+    See Appendix C of <cite|RussoRoy>.
+  </proof>
+
+  Finally, we finish our background introduction to information theory with a theorem on sequence of random variables.
+
+  <\theorem>
+    (Data processing inequality)
+
+    Suppose the sequence of random variables <math|X\<rightarrow\>Y\<rightarrow\>Z> is a Markov chain. Then
+
+    <\equation*>
+      I<around|(|X;Y|)>\<ge\>I<around|(|X;Z|)>.
+    </equation*>
+  </theorem>
+
+  <\proof>
+    By applying the chain rule for conditional mutual information in different orders, we get
+
+    <\align>
+      <tformat|<table|<row|<cell|I<around|(|X;<around|(|Y,Z|)>|)>>|<cell|=I<around|(|X;Y|)>+I<around|(|X;Z\|Y|)><eq-number>>>|<row|<cell|>|<cell|=I<around|(|X;Z|)>+I<around|(|X;Y\|Z|)>.<eq-number>>>>>
+    </align>
+
+    By the definition of a Markov chain, we note that <math|X> and <math|Z> are independent conditioned on <math|Y>. Therefore <math|I<around|(|X;Z\|Y|)>=0>. By the properties of mutual information (Fact 2), we know that <math|I<around|(|X;Y\|Z|)>\<ge\>0>. With these, comparing (1) and (2), we get
+
+    <\equation*>
+      I<around|(|X;Y|)>\<ge\>I<around|(|X;Z|)>.
+    </equation*>
+  </proof>
+
+  <\remark>
+    This theorem is not necessary for proving the results in this lecture. It is discussed here for some more exposure to information theory.
+  </remark>
+
+  <\remark>
+    For a particular joint distribution of <math|<around|(|X,Y|)>>, we can have <math|I<around|(|X;Y|)>\<ge\>c*I<around|(|X;Z|)>> where <math|c\<gtr\>1> is a constant. This is called the strong data processing inequality. The stronger bound is a result of knowing more about the random variable distribution.
+  </remark>
+
+  <section|Regret Bound for Thompson Sampling>
+
+  Armed with the above background on information theory, we now proceed to discuss the main goal of this lecture: providing a regret bound for Thompson sampling. The problem setup, notations, and definitions from Section 1 are carried forward in this section.
+
+  In this section, we proceed in the following way. First, we define the notion of information ratio, which can be related to the regret such that bounding the information ratio implies bounding the regret. Second, we provide a bound for the information ratio, thereby bounding the regret. Finally, we apply these results to bound the regret for the multi-armed bandit problem and linear bandit problem in the Bayesian setting.
+
+  We begin with defining the information ratio.
+
+  <\definition>
+    (Information ratio)
+
+    With the setup in Section 1, the information ratio at iteration <math|t> is
+
+    <\equation*>
+      \<Gamma\><rsub|t>=<frac|<around|[|<E*|L<rsub|t>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>\|f<rsub|t-1>>|]><rsup|2>|I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|t>,L<rsub|t>|)>\|f<rsub|t-1>|)>>.
+    </equation*>
+  </definition>
+
+  <\remark>
+    The numerator is the square of the regret term at iteration <math|t>, which is a random variable. The denominator is the conditional mutual information between the optimal action <math|A<rsup|\<ast\>>> and <math|<around|(|A<rsub|t>,L<rsub|t>|)>>, conditioned on the previously observed actions and losses. Note that the denominator is a scalar.
+  </remark>
+
+  <\remark>
+    Intuitively, the denominator is the amount of information gained about <math|A<rsup|\<ast\>>> from observing <math|A<rsub|t>> and <math|L<rsub|t>>. Therefore, a small information ratio is desirable. With a small information ratio, if an algorithm suffers a lot of regret, it also gains more information about the optimal action.
+  </remark>
+
+  With the notion of information ratio, we now discuss the main result of this lecture.
+
+  <\theorem>
+    <label|main>If for all <math|t=1,...,T>, <math|\<Gamma\><rsub|t>\<le\>\<Gamma\>> almost surely for some constant <math|\<Gamma\>>, then
+
+    <\equation*>
+      <reg>\<le\><sqrt|\<Gamma\>\<cdot\>H<around|(|A<rsup|\<ast\>>|)>\<cdot\>T>.
+    </equation*>
+  </theorem>
+
+  <\proof>
+    We have
+
+    <\align*>
+      <tformat|<table|<row|<cell|<reg>>|<cell|=<big|sum><rsub|t=1><rsup|T><E*|L<rsub|t>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T><E><rsub|f<rsub|t-1>><around*|[|<E*|L<rsub|t>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>\|f<rsub|t-1>>|]><text|(law of total expectation)>>>|<row|<cell|>|<cell|\<le\><big|sum><rsub|t=1><rsup|T><E><rsub|f<rsub|t-1>><around*|[|\<Gamma\><rsup|<frac|1|2>>\<cdot\>I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|t>,L<rsub|t>|)>\|f<rsub|t-1>|)><rsup|<frac|1|2>>|]><text|(definition of <math|\<Gamma\><rsub|t>>, and <math|\<Gamma\><rsub|t>\<le\>\<Gamma\>>)>>>|<row|<cell|>|<cell|\<le\>\<Gamma\><rsup|<frac|1|2>>*<big|sum><rsub|t=1><rsup|T><around*|[|<E*|I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|t>,L<rsub|t>|)>\|f<rsub|t-1>|)>>|]><rsup|<frac|1|2>><text|(Cauchy-Schwarz inequality)>>>|<row|<cell|>|<cell|\<le\>\<Gamma\><rsup|<frac|1|2>>\<cdot\>T<rsup|<frac|1|2>><around*|(|<big|sum><rsub|t=1><rsup|T><E*|I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|t>,L<rsub|t>|)>\|f<rsub|t-1>|)>>|)><rsup|<frac|1|2>><text|(Cauchy-Schwarz inequality)>>>|<row|<cell|>|<cell|=\<Gamma\><rsup|<frac|1|2>>\<cdot\>T<rsup|<frac|1|2>><around*|(|<big|sum><rsub|t=1><rsup|T>I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|t>,L<rsub|t>|)>\|f<rsub|t-1>|)>|)><rsup|<frac|1|2>><text|(the mutual information is a scalar)>>>|<row|<cell|>|<cell|=\<Gamma\><rsup|<frac|1|2>>\<cdot\>T<rsup|<frac|1|2>>\<cdot\>I<around|(|A<rsup|\<ast\>>;<around|(|A<rsub|1>,L<rsub|1>,...,A<rsub|T>,L<rsub|T>|)>|)><rsup|<frac|1|2>><text|(chain rule)>>>|<row|<cell|>|<cell|\<le\>\<Gamma\><rsup|<frac|1|2>>\<cdot\>T<rsup|<frac|1|2>>\<cdot\>H<around|(|A<rsup|\<ast\>>|)><rsup|<frac|1|2>><text|(Fact 2)>>>>>
+    </align*>
+
+    \ 
+  </proof>
+
+  This theorem shows that the regret can be bounded based on a bound on the information ratio. We will then discuss two lemmas that lead to a useful bound on the information ratio. For the remaining exposition, we simplify the notations in the following way: let <math|p<rsub|t>> be the distribution of <math|\<theta\><rsup|\<ast\>>\|f<rsub|t-1>>, and <math|q<rsub|t>> be the distribution of <math|A<rsup|\<ast\>>\|f<rsub|t-1>>.
+
+  It is worthy to mention an insight here. Recall that in Thompson sampling, the algorithm computes <math|p<rsub|t>>, draws <math|\<theta\><rsub|t>> from <math|p<rsub|t>>, and sets <math|A<rsub|t>=a<rsup|\<ast\>><around|(|\<theta\><rsub|t>|)>> (all of these are conditioned on <math|f<rsub|t-1>>). Therefore, <math|A<rsub|t>\|f<rsub|t-1>> has the same distribution as <math|q<rsub|t>>. It follows that <math|A<rsub|t>\|f<rsub|t-1>> and <math|A<rsup|\<ast\>>\|f<rsub|t-1>> are identically and independently distributed.
+
+  We now proceed to the lemmas.
+
+  <\lemma>
+    <label|lem1>Assume <math|L<rsub|a,\<theta\>>\<in\><around|[|0,1|]>> almost surely for all <math|a\<in\>\<cal-A\>,\<theta\>\<in\>\<Theta\>>. Suppose <math|A<rsup|\<ast\>>> follows the distribution <math|q>, and <math|A\<sim\>q> is independent from <math|A<rsup|\<ast\>>>. Let <math|L\<sim\>D<around|(|A,\<theta\><rsup|\<ast\>>|)>> where <math|\<theta\><rsup|\<ast\>>\<sim\>p>. Define the matrix <math|M\<in\>\<bbb-R\><rsup|<around|\||\<cal-A\>|\|>\<times\><around|\||\<cal-A\>|\|>>> as
+
+    <\equation*>
+      M<rsub|a,a<rprime|'>>=<sqrt|q<around|(|a|)>*q<around|(|a<rprime|'>|)>>\<cdot\><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a<rprime|'>>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]>.
+    </equation*>
+
+    Then
+
+    <\equation*>
+      I<around|(|A<rsup|\<ast\>>;<around|(|A,L|)>|)>\<ge\><norm|M><rsub|F><rsup|2>.
+    </equation*>
+  </lemma>
+
+  Note: In class we had defined <math|M> with absolute value, as
+
+  <\equation*>
+    M<rsub|a,a<rprime|'>>=<sqrt|q<around|(|a|)>*q<around|(|a<rprime|'>|)>>\<cdot\><mid|\|><E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a<rprime|'>>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>><mid|\|>.
+  </equation*>
+
+  This change in the lecture notes is necessary for the proof of Lemma <reference|lem2>. Also, in the original paper <math|M> is defined without absolute value <cite|RussoRoy>.
+
+  <\proof>
+    We have
+
+    <\align*>
+      <tformat|<table|<row|<cell|I<around|(|A<rsup|\<ast\>>;<around|(|A,L|)>|)>>|<cell|=I<around|(|A<rsup|\<ast\>>;L\|A|)>+I<around|(|A<rsup|\<ast\>>;A|)><text|(chain rule)>>|<cell|>>|<row|<cell|>|<cell|=I<around|(|A<rsup|\<ast\>>;L\|A|)><text|(<math|A<rsup|\<ast\>>> and <math|A> are independent)>>|<cell|>>|<row|<cell|>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>*I<around|(|A<rsup|\<ast\>>;L\|A=a|)><text|(definition)>>|<cell|>>|<row|<cell|>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>*I<around|(|A<rsup|\<ast\>>;L<rsub|a,\<theta\><rsup|\<ast\>>>|)><text|(<math|A<rsup|\<ast\>>> and <math|A> are independent; <math|L<rsub|A,\<theta\><rsup|\<ast\>>>\<sim\>D<around|(|A,\<theta\><rsup|\<ast\>>|)>>)>>|<cell|>>|<row|<cell|>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>*<big|sum><rsub|a<rprime|'>\<in\>\<cal-A\>>q<around|(|a<rprime|'>|)>*K*L*<around*|(|P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>\|A<rsup|\<ast\>>=a<rprime|'>>><around|\|||\|>*P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>>>|)><text|(Fact <reference|mi_kl>)>>|<cell|>>|<row|<cell|>|<cell|\<ge\><big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>*<big|sum><rsub|a<rprime|'>\<in\>\<cal-A\>>q<around|(|a<rprime|'>|)>*T*V<around*|(|P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>\|A<rsup|\<ast\>>=a<rprime|'>>>,P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>>>|)><rsup|2><text|(Pinsker inequality)>.>|<cell|>>>>
+    </align*>
+
+    Recall that <math|T*V<around|(|p,q|)>=inf<rsub|0\<le\>f\<le\>1><around|\||<E><rsub|p>f-<E><rsub|q>f|\|>>. Taking <math|f=<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>\<in\><around|[|0,1|]>> in
+
+    <\equation*>
+      T*V<around*|(|P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>\|A<rsup|\<ast\>>=a<rprime|'>>>,P<rsub|L<rsub|a,\<theta\><rsup|\<ast\>>>>|)>
+    </equation*>
+
+    gives us a lower bound on the TV. It follows that
+
+    <\align*>
+      <tformat|<table|<row|<cell|I<around|(|A<rsup|\<ast\>>;<around|(|A,L|)>|)>>|<cell|\<ge\><big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>*<big|sum><rsub|a<rprime|'>\<in\>\<cal-A\>>q<around|(|a<rprime|'>|)>*<around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]><rsup|2>>>|<row|<cell|>|<cell|=<norm|M><rsub|F><rsup|2>>>>>
+    </align*>
+
+    \ 
+  </proof>
+
+  <\remark>
+    The setting in this lemma applies to each iteration of Thompson sampling, with the assumption that the loss is bounded between 0 and 1.
+  </remark>
+
+  <\lemma>
+    <label|lem2>In the same setting as Lemma <reference|lem1>,
+
+    <\equation*>
+      <E*|L<rsub|A,\<theta\><rsup|\<ast\>>>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>>=-t*r*a*c*e<around|(|M|)>.
+    </equation*>
+  </lemma>
+
+  <\proof>
+    (Omitted in class).
+
+    Recall that <math|M<rsub|a,a<rprime|'>>=<sqrt|q<around|(|a|)>*q<around|(|a<rprime|'>|)>>\<cdot\><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a<rprime|'>>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]>>.
+
+    <\align*>
+      <tformat|<table|<row|<cell|t*r*a*c*e<around|(|M|)>>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>>M<rsub|a,a>>>|<row|<cell|>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>><sqrt|q<around|(|a|)>*q<around|(|a|)>>\<cdot\><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]>>>|<row|<cell|>|<cell|=<big|sum><rsub|a\<in\>\<cal-A\>>q<around|(|a|)>\<cdot\><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a>-<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]>>>|<row|<cell|>|<cell|=<E><rsub|a\<sim\>q><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>\|A<rsup|\<ast\>>=a>|]>-<E><rsub|a\<sim\>q><around*|[|<E*|L<rsub|a,\<theta\><rsup|\<ast\>>>>|]>>>|<row|<cell|>|<cell|=<E*|L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>-L<rsub|A,\<theta\><rsup|\<ast\>>>>>>>>
+    </align*>
+  </proof>
+
+  <\corollary>
+    In the same setting as Lemma <reference|lem1>, the information ratio is upper bounded by <math|rank<around|(|M|)>>.
+  </corollary>
+
+  <\proof>
+    We have the information ratio
+
+    <\equation*>
+      <frac|<around|[|<E*|L<rsub|A,\<theta\><rsup|\<ast\>>>-L<rsub|A<rsup|\<ast\>>,\<theta\><rsup|\<ast\>>>>|]><rsup|2>|I<around|(|A<rsup|\<ast\>>;<around|(|A,L|)>|)>>\<le\><frac|trace<around|(|M|)><rsup|2>|<norm|M><rsub|F><rsup|2>>\<le\>rank<around|(|M|)>
+    </equation*>
+
+    where the first inequality uses Lemmas <reference|lem1> and <reference|lem2>.
+  </proof>
+
+  We now apply the results to bound the regret of specific problems.
+
+  <\corollary>
+    Assume that the loss is bounded between 0 and 1. For the multi-armed bandit problem, we have the regret bound
+
+    <\equation*>
+      <reg>\<le\><sqrt|T\<cdot\><around|\||\<cal-A\>|\|>\<cdot\>log <around|\||\<cal-A\>|\|>>.
+    </equation*>
+  </corollary>
+
+  <\proof>
+    The information ratio is upper bounded by <math|r*a*n*k<around|(|M|)>>, which is bounded by <math|<around|\||\<cal-A\>|\|>>. By Fact 1, <math|H<around|(|A<rsup|\<ast\>>|)>\<le\>log <around|\||\<cal-A\>|\|>>. Applying these to Theorem <reference|main> gives the desired bound.
+  </proof>
+
+  <\corollary>
+    Assume that the loss is bounded between 0 and 1. For the linear bandit problem with <math|\<theta\>\<in\>\<bbb-R\><rsup|d>>, <math|a\<in\>\<bbb-R\><rsup|d>> such that <math|<norm|\<theta\>><rsub|2>\<le\>1>, <math|<norm|a><rsub|2>\<le\>1>, we have the regret bound
+
+    <\equation*>
+      <reg>\<le\>d*<sqrt|T*log T>.
+    </equation*>
+  </corollary>
+
+  <\proof>
+    We have <math|rank<around|(|M|)>\<le\>d>. Consider the <math|\<epsilon\>>-cover of the <math|L<rsub|2>> unit ball. Setting <math|\<epsilon\>=1/O<around|(|T|)>>, we have
+
+    <\align*>
+      <tformat|<table|<row|<cell|<around|\||\<cal-A\>|\|>>|<cell|\<le\>O<around|(|T|)><rsup|d>>>|<row|<cell|\<Rightarrow\>H<around|(|A<rsup|\<ast\>>|)>>|<cell|\<le\>d*log T.>>>>
+    </align*>
+
+    Applying these to Theorem <reference|main> gives the desired bound.
+  </proof>
+
+  <section|Course Summary and Outlook>
+
+  This concludes the CS229T/STATS231 course content. Let us quickly and briefly recap the entire course.
+
+  <\itemize>
+    <item>We started with the <with|font-series|bold|asymptotic properties of the Maximum Likelihood Estimator>, and saw convergence at the rate of <math|O<around|(|1/n|)>> in the well specified case.
+
+    <item>Then we moved on to <with|font-series|bold|uniform convergence>. There we covered the non-asymptotic cases (finite sample), and relaxed the well-specified assumption. The penalty paid for this is that the convergence is only at the rate of <math|O<around|(|1/<sqrt|n>|)>>. We covered how to get uniform convergence results using <with|font-series|bold|Hoeffding inequality> in
+
+    <\itemize>
+      <item>the <with|font-series|bold|finite hypothesis> space (via union bound),
+
+      <item>as well as in the <with|font-series|bold|infinite hypothesis> space with
+
+      <\itemize>
+        <item>discretization/<math|\<epsilon\>>-net covers,
+
+        <item>Rademacher complexity,
+
+        <item>and VC-dimensions.
+      </itemize>
+    </itemize>
+
+    <item>We also covered <with|font-series|bold|Margin theory>, with a focus on its application to 2-layer feed-forward neural networks.
+
+    <item>Then we moved on to the statistical theory of <with|font-series|bold|GAN>s, with a focus on Wasserstein GANs. An important component was reasoning about what was the right theorem to prove. We again used Hoeffding's inequality.
+
+    <item>The next section was <with|font-series|bold|online learning>. Here we moved beyond the i.i.d. assumption (non-statistical), and saw the connection to <with|font-series|bold|online convex optimization>.
+
+    <item>The last topic was on <with|font-series|bold|bandit problems>. Here we were back to statistical flavor. Finally we covered some <with|font-series|bold|Information Theory> concepts in the context of analyzing <with|font-series|bold|Thompson Sampling> in the Bayesian setting.
+  </itemize>
+
+  We did <em|not> cover the following topics, given time constraints:
+
+  <\itemize>
+    <item>Kernel methods - these are approaches for non-linear models. With kernels we learn linear models in a high dimensional feature space (implicitly defined by kernels), but are non-linear in the original feature space.
+
+    <item>Spectral methods - these are very theoretically elegant methods for unsupervised learning (particularly in clustering). Both spectral methods and kernel methods, though theoretically elegant, have recently fallen out of favor since other methods have demonstrated much stronger empirical performance.
+
+    <item>Theories of Deep Learning - this field is also not mature enough to dedicate a full section on it. The core questions in the field are broadly around:
+
+    <\itemize>
+      <item>Why do deep learning models even generalize (given that they have such a large number of parameters)?
+
+      <item>Questions around optimization of their highly non-convex loss surfaces.
+    </itemize>
+  </itemize>
+
+  Looking forward, there are several aspects of statistical learning that justify further attention and research, such as:
+
+  <\itemize>
+    <item>Saftety.
+
+    <item>Fairness.
+
+    <item>Interpretability and Explainability.
+
+    <item>Quantification of Uncertainty.
+  </itemize>
+
+  These are not only interesting, but also important aspects to study and improve, especially as machine learning methods make their way into our everyday lives in the form of self driving cars, automation, applications in law, healthcare etc.
+
+  With this, we conclude the course, and thank you for participating!
+
+  <\bibliography|bib|tm-plain|12_05>
+    <\bib-list|1>
+      <bibitem*|1><label|bib-RussoRoy>Daniel Russo<localize| and >Benjamin Van Roy. <newblock>An information-theoretic analysis of thompson sampling. <newblock><with|font-shape|italic|J. Mach. Learn. Res.>, 17(1):2442-2471, jan 2016.<newblock>
+    </bib-list>
+  </bibliography>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|2>>
+    <associate|auto-3|<tuple|3|3>>
+    <associate|auto-4|<tuple|4|7>>
+    <associate|auto-5|<tuple|<with|mode|<quote|math>|\<bullet\>>|8>>
+    <associate|bib-RussoRoy|<tuple|1|8>>
+    <associate|cond_mi|<tuple|1|2>>
+    <associate|fact2|<tuple|<with|mode|<quote|math>|\<bullet\>>|2>>
+    <associate|lem1|<tuple|1|5>>
+    <associate|lem2|<tuple|2|6>>
+    <associate|main|<tuple|2|4>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|bib>
+      RussoRoy
+
+      RussoRoy
+    </associate>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Information Theory (Continued from Lecture 19)> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Regret Bound for Thompson Sampling> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Course Summary and Outlook> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|Bibliography> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>
