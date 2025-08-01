@@ -1,0 +1,344 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|british>>
+
+<\body>
+  <\hide-preamble>
+    <assign|cancel|<macro|var|<arg|var>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture 15<next-line>Scribe: Maxwell Allman, Faidra Monachou <htab|0pt>November 12, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  In the previous lecture, we introduced the following “Follow the Leader" algorithm:
+
+  <nbsp><next-line><no-indent><with|font-series|bold|“Follow The Leader" (FTL) algorithm >
+
+  <no-indent>On each iteration <math|t=1,\<ldots\>,T>, we select
+
+  <\equation>
+    <label|eq:w_t_definition>w<rsub|t>=arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>,
+  </equation>
+
+  where <math|<big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>> is the sum of previous losses (up to the previous iteration <math|t-1>).
+
+  <nbsp><next-line>As we showed with an example for <math|N=2>, FTL can perform very poorly, getting the worst possible regret. In today's lecture, our goal is to fix FTL.
+
+  <section|“Be The Leader" Algorithm >
+
+  To build some intuition about the next algorithm, we start with a “cheating" solution.
+
+  <nbsp><next-line><no-indent><with|font-series|bold|“Be The Leader" (BTL) algorithm >
+
+  <no-indent>In the “Be The Leader" algorithm, we still find <math|w<rsub|t>=arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>> for each time <math|t> but we now play <math|w<rsub|t+1>> at iteration <math|t>.
+
+  <nbsp>
+
+  The following Lemma shows that, if we were able to cheat and play <math|w<rsub|t+1>> at time <math|t>, we would end up with zero regret.
+
+  <\lemma>
+    [BTL] For the regret of the BTL algorithm, it holds that<label|lemma:BTL>
+
+    <\equation>
+      <label|eq:BTL_regret><big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t+1>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>\<leq\>0.
+    </equation>
+  </lemma>
+
+  <\proof>
+    First, note that <math|w<rsub|T+1>=arg min <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>. Hence, we can expand the sums in <eqref|eq:BTL_regret> and write them as follows
+
+    <\equation*>
+      <\eqsplit>
+        <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t+1>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>|<cell|=f<rsub|1><around|(|w<rsub|2>|)>+\<ldots\>+<cancel|f<rsub|T><around|(|w<rsub|T+1>|)>>-<around|(|f<rsub|1><around|(|w<rsub|T+1>|)>+\<ldots\>+<cancel|f<rsub|T><around|(|w<rsub|T+1>|)>>|)>=>>|<row|<cell|>|<cell|=f<rsub|1><around|(|w<rsub|2>|)>+\<ldots\>+f<rsub|T-1><around|(|w<rsub|T>|)>-<around|(|f<rsub|1><around|(|w<rsub|T+1>|)>+\<ldots\>+f<rsub|T-1><around|(|w<rsub|T+1>|)>|)>>>>>
+      </eqsplit>
+    </equation*>
+
+    By definition, we have that <math|w<rsub|T+1>=arg min <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>, thus we get the following inequality by replacing <math|w<rsub|T+1>> by <math|w<rsub|T>>:
+
+    <\equation*>
+      <\eqsplit>
+        <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t+1>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>|<cell|\<leq\>f<rsub|1><around|(|w<rsub|2>|)>+\<ldots\>+<cancel|f<rsub|T-1><around|(|w<rsub|T>|)>>-<around|(|f<rsub|1><around|(|w<rsub|T>|)>+\<ldots\>+<cancel|f<rsub|T-1><around|(|w<rsub|T>|)>>|)>>>|<row|<cell|>|<cell|\<leq\>f<rsub|1><around|(|w<rsub|2>|)>+\<ldots\>+f<rsub|T-2><around|(|w<rsub|T-1>|)>-<around|(|f<rsub|1><around|(|w<rsub|T>|)>+\<ldots\>+f<rsub|T-2><around|(|w<rsub|T>|)>|)>>>>>
+      </eqsplit>
+    </equation*>
+
+    <no-indent>By recursively repeating the same argument, we eventually get that
+
+    <\equation*>
+      <\eqsplit>
+        <tformat|<table|<row|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t+1>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>|<cell|\<leq\>f<rsub|1><around|(|w<rsub|2>|)>-f<rsub|1><around|(|w<rsub|3>|)>\<leq\>0.>>>>
+      </eqsplit>
+    </equation*>
+  </proof>
+
+  <no-indent>By the BTL Lemma, we can write the regret as
+
+  <\equation*>
+    R=<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>\<leq\><big|sum><rsub|t=1><rsup|T><around|(|f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>|)>,
+  </equation*>
+
+  where each term <math|f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>> captures the stability of the algorithm. Thus, if we have stability, we can achieve better regret; for that reason, in the two expert problem that we saw in the previous lecture, we had larger regret.
+
+  <section|“Follow The Regularized Leader" Algorithm>
+
+  In this section, we introduce and study the properties of the “Follow the Regularized Leader" (FTRL) algorithm.
+
+  <nbsp><next-line><no-indent><with|font-series|bold|“Follow The Regularized Leader" (FTRL) algorithm >
+
+  <no-indent>On each iteration <math|t=1,\<ldots\>,T>, we select
+
+  <\equation>
+    <label|eq:w_t_definition_FTRL>w<rsub|t>=arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>+<frac|1|\<eta\>>*\<phi\><around|(|w|)>,
+  </equation>
+
+  where <math|\<phi\><around|(|\<cdummy\>|)>> is the regularizer such that <math|\<phi\><around|(|w|)>> is 1-strongly convex. We will define <math|\<eta\>> later.
+
+  An important property that we will need in the analysis of the FTRL algorithm is that <math|\<phi\><around|(|w|)>> is 1-strongly convex. Before we introduce the definition of <math|a>-strong convexity, note that convexity implies that
+
+  <\equation*>
+    \<forall\>x,y,f<around|(|x|)>-f<around|(|y|)>\<geq\><around|\<langle\>|\<nabla\>*f<around|(|y|)>,x-y|\<rangle\>>.
+  </equation*>
+
+  <no-indent>We expand this property to define the notion of <math|a>-stong convexity.
+
+  <\definition>
+    We say that the function <math|f:\<Omega\>\<rightarrow\>\<bbb-R\>> is <with|font-shape|italic|<math|\<alpha\>>-strongly convex> if
+
+    <\equation>
+      <label|eq:strong_convexity_def>\<forall\>x,y,f<around|(|x|)>-f<around|(|y|)>\<geq\><around|\<langle\>|\<nabla\>*f<around|(|y|)>,x-y|\<rangle\>>+<frac|\<alpha\>|2>*<around|\<\|\|\>|x-y|\<\|\|\>><rsub|2><rsup|2>.
+    </equation>
+  </definition>
+
+  <no-indent><with|font-series|bold|Remark.> Using the second-order Taylor expansion, one can interpret this definition as follows:
+
+  <\equation*>
+    f<around|(|x|)>-f<around|(|y|)>\<simeq\><around|\<langle\>|\<nabla\>*f<around|(|y|)>,x-y|\<rangle\>>+<around|\<langle\>|x-y,\<nabla\><rsup|2>*f<around|(|y|)>*<around|(|x-y|)>|\<rangle\>>+\<ldots\>
+  </equation*>
+
+  <no-indent>The following notation will be helpful for the application of the upcoming lemma. Let
+
+  <\equation*>
+    F<around|(|w|)>\<triangleq\><big|sum><rsub|i=1><rsup|t-1>f<rsub|i><around|(|w|)>+<frac|1|\<eta\>>*\<phi\><around|(|w|)>
+  </equation*>
+
+  and
+
+  <\equation*>
+    G<around|(|w|)>\<triangleq\><big|sum><rsub|i=1><rsup|t>f<rsub|i><around|(|w|)>+<frac|1|\<eta\>>*\<phi\><around|(|w|)>=F<around|(|w|)>+f<rsub|t><around|(|w|)>.
+  </equation*>
+
+  Then it follows that
+
+  <\equation*>
+    w<rsub|t>=arg min<rsub|\<omega\>\<in\>\<Omega\>> F<around|(|w|)>
+  </equation*>
+
+  and
+
+  <\equation*>
+    w<rsub|t+1>=arg min<rsub|\<omega\>\<in\>\<Omega\>> G<around|(|w|)>.
+  </equation*>
+
+  <\lemma>
+    <label|bound>Suppose F is <math|\<alpha\>>-strongly convex, <math|f> is convex, and let
+
+    <\equation*>
+      w=arg min<rsub|z> F<around|(|z|)>
+    </equation*>
+
+    and
+
+    <\equation*>
+      w<rprime|'>=arg min<rsub|z> G<around|(|z|)>.
+    </equation*>
+
+    Then,
+
+    <\equation*>
+      0\<leq\>f<around|(|w|)>-f<around|(|w<rprime|'>|)>\<leq\><frac|1|\<alpha\>><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2><rsup|2>.
+    </equation*>
+  </lemma>
+
+  <\proof>
+    Since <math|F> is <math|\<alpha\>>-strongly convex,
+
+    <\equation*>
+      F<around|(|w<rprime|'>|)>-F<around|(|w|)>\<geq\><around|\<langle\>|\<nabla\>*F<around|(|w|)>,w<rprime|'>-w|\<rangle\>>+<frac|\<alpha\>|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2><rsup|2>.
+    </equation*>
+
+    By the optimality of <math|w>, it follows from convex analysis that <math|<around|\<langle\>|\<nabla\>*F<around|(|w|)>,w<rprime|'>-w|\<rangle\>>\<geq\>0>, so
+
+    <\equation>
+      <label|eq:one>F<around|(|w<rprime|'>|)>-F<around|(|w|)>\<geq\><frac|\<alpha\>|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2><rsup|2>.
+    </equation>
+
+    Similarly, we get
+
+    <\equation>
+      <label|eq:two>G<around|(|w<rprime|'>|)>-G<around|(|w|)>\<geq\><frac|\<alpha\>|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2><rsup|2>.
+    </equation>
+
+    Combining <eqref|eq:one> and <eqref|eq:two> gives
+
+    <\equation>
+      f<around|(|w|)>-f<around|(|w<rprime|'>|)>\<geq\>\<alpha\><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2><rsup|2>\<geq\>0
+    </equation>
+
+    and
+
+    <\equation>
+      <tabular|<tformat|<table|<row|<cell|f<around|(|w|)>-f<around|(|w<rprime|'>|)>>|<cell|\<leq\><around|\||<around|\<langle\>|\<nabla\>*f<around|(|w|)>,w-w<rprime|'>|\<rangle\>>|\|>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2><around|\|||\|>*w-w<rprime|'><around|\|||\|><rsub|2>>>|<row|<cell|>|<cell|\<leq\><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2>\<cdot\><sqrt|<frac|1|\<alpha\>>(f<around|(|w|)>-f<around|(|w<rprime|'>|)>>>>>>><label|eq:three>
+    </equation>
+
+    <\equation*>
+      \<Longrightarrow\>f<around|(|w|)>-f<around|(|w<rprime|'>|)>\<leq\><frac|1|\<alpha\>><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|2><rsup|2>
+    </equation*>
+
+    where the second inequality in <eqref|eq:three> follows by Cauchy-Schwartz inequality.
+  </proof>
+
+  This lemma can be generalized to arbitrary norms, but we first need a definition.
+
+  <\definition>
+    F is <math|\<alpha\>>-strongly convex w.r.t. norm <math|<around|\|||\|>\<cdot\><around|\|||\|>> on <math|\<Omega\>> if <math|<space|1mm>\<forall\>x,y\<in\>\<Omega\>>,
+
+    <\equation*>
+      f<around|(|x|)>-f<around|(|y|)>\<geq\><around|\<langle\>|\<nabla\>*f<around|(|x|)>,x-y|\<rangle\>>+<frac|\<alpha\>|2><around|\|||\|>*x-y<around|\|||\|><rsup|2>.
+    </equation*>
+  </definition>
+
+  <\lemma>
+    <label|lemma:general_norm>Suppose <math|F> is <math|\<alpha\>>-strongly convex, <math|f> is convex, and let
+
+    <\equation*>
+      w=arg min<rsub|z> F<around|(|z|)>
+    </equation*>
+
+    and
+
+    <\equation*>
+      w<rprime|'>=arg min<rsub|z> G<around|(|z|)>.
+    </equation*>
+
+    Then,
+
+    <\equation*>
+      0\<leq\>f<around|(|w|)>-f<around|(|w<rprime|'>|)>\<leq\><frac|1|\<alpha\>><around|\|||\|>*\<nabla\>*f<around|(|w|)><around|\|||\|><rsub|\<ast\>><rsup|2>,
+    </equation*>
+
+    where <math|<around|\|||\|>\<cdot\><around|\|||\|><rsub|\<ast\>>> is the dual norm of <math|<around|\|||\|>\<cdot\><around|\|||\|>>.
+  </lemma>
+
+  <\proof>
+    The proof follows analogously to the proof of lemma <reference|bound>.
+  </proof>
+
+  We can now bound the regret of the FTRL algorithm.
+
+  <\theorem>
+    [Regret bound of FTRL] Suppose <math|\<phi\>> is 1-strongly convex w.r.t. <math|<around|\|||\|>\<cdot\><around|\|||\|>>. Then, the regret <math|R> of the FTRL algorithm<nbsp><eqref|eq:w_t_definition> is bounded by
+
+    <\equation*>
+      R\<leq\><frac|D|\<eta\>>+\<eta\>*<big|sum><rsub|t=1><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>,
+    </equation*>
+
+    where <math|D=max<rsub|x\<in\>\<Omega\>> \<phi\><around|(|x|)>-min<rsub|x\<in\>\<Omega\>> \<phi\><around|(|x|)>>.
+  </theorem>
+
+  <nbsp><next-line><no-indent>In addition, if <math|<around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w|)><around|\|||\|><rsub|\<ast\>>\<leq\>G> for all <math|w> and <math|f<rsub|t>>, then taking
+
+  <\equation*>
+    \<eta\>=<sqrt|<frac|D|T*G<rsup|2>>>
+  </equation*>
+
+  gives
+
+  <\equation*>
+    R\<leq\>O<around|(|G<sqrt|T*D>|)>.
+  </equation*>
+
+  <\proof>
+    Let
+
+    <\equation*>
+      f<rsub|0><around|(|w|)>=<frac|\<phi\><around|(|w|)>|\<eta\>>,<space|3mm>w<rsub|t>=arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|i=0><rsup|t-1>f<rsub|i><around|(|w|)>
+    </equation*>
+
+    Then, using the BTL lemma,
+
+    <\equation*>
+      <big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=0><rsup|T>f<rsub|i><around|(|w|)>\<leq\><big|sum><rsub|t=0><rsup|T>(f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>.
+    </equation*>
+
+    Thus, letting <math|w<rsup|\<ast\>>=arg min<rsub|w\<in\>\<Omega\>> <big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w|)>>,
+
+    <\equation*>
+      <\eqsplit>
+        <tformat|<table|<row|<cell|<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-arg min<rsub|w> <big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w|)>\<geq\>>|<cell|f<rsub|0><around|(|w<rsub|0>|)>+<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=0><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>>>|<row|<cell|=>|<cell|<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsub|t>|)>-<big|sum><rsub|t=1><rsup|T>f<rsub|t><around|(|w<rsup|\<ast\>>|)>+f<rsub|0><around|(|w<rsub|0>|)>-f<rsub|0><around|(|w<rsup|\<ast\>>|)>.>>>>
+      </eqsplit>
+    </equation*>
+
+    so
+
+    <\equation*>
+      <big|sum><rsub|t=0><rsup|T><around|(|f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>|)>=f<rsub|0><around|(|w<rsub|0>|)>-f<rsub|0><around|(|w<rsub|1>|)>+<big|sum><rsub|t=1><rsup|T><around|(|f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>|)>.
+    </equation*>
+
+    By Lemma <reference|lemma:general_norm> with <math|F=<big|sum><rsub|i=0><rsup|t-1>f<rsub|i>>, <math|G=<big|sum><rsub|i=0><rsup|t>f<rsub|i>>, <math|f=f<rsub|t>> and <math|\<alpha\>=<frac|1|\<eta\>>>, we get that
+
+    <\equation*>
+      f<rsub|t><around|(|w<rsub|t>|)>-f<rsub|t><around|(|w<rsub|t+1>|)>\<leq\>\<eta\>*<big|sum><rsub|t=1><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsub|\<ast\>><rsup|2>.
+    </equation*>
+
+    Hence,
+
+    <\equation*>
+      <\eqsplit>
+        <tformat|<table|<row|<cell|R>|<cell|\<leq\>f<rsub|0><around|(|w<rsup|\<ast\>>|)>-f<rsub|0><around|(|w<rsub|1>|)>+\<eta\>*<big|sum><rsub|t=0><rsup|T>*<around*|\<\|\|\>|\<nabla\>f<rsub|t><around|(|w<rsub|t>|)>|\<\|\|\>><rsup|2><rsub|\<ast\>>>>|<row|<cell|>|<cell|\<leq\><frac|D|\<eta\>>+\<eta\>*<big|sum><rsub|t=0><rsup|T><around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>.>>>>
+      </eqsplit>
+    </equation*>
+
+    If <math|<around|\|||\|>*\<nabla\>*f<rsub|t><around|(|w<rsub|t>|)><around|\|||\|><rsup|2><rsub|\<ast\>>\<leq\>G> then <math|R\<leq\><frac|D|\<eta\>>+\<eta\>*T*G<rsup|2>>. Setting <math|\<eta\>=<sqrt|<frac|D|T*G<rsup|2>>>> gives <math|R\<leq\>2*G<sqrt|T*D>>.
+  </proof>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|bound|<tuple|3|3>>
+    <associate|eq:BTL_regret|<tuple|2|1>>
+    <associate|eq:one|<tuple|5|3>>
+    <associate|eq:strong_convexity_def|<tuple|4|2>>
+    <associate|eq:three|<tuple|8|3>>
+    <associate|eq:two|<tuple|6|3>>
+    <associate|eq:w_t_definition|<tuple|1|1>>
+    <associate|eq:w_t_definition_FTRL|<tuple|3|2>>
+    <associate|lemma:BTL|<tuple|1|1>>
+    <associate|lemma:general_norm|<tuple|5|4>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>“Be The Leader" Algorithm > <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>“Follow The Regularized Leader" Algorithm> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>

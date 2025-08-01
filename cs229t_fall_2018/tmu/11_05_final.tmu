@@ -1,0 +1,279 @@
+<TMU|<tuple|1.1.0|2025.0.14>>
+
+<style|<tuple|generic|number-europe|british>>
+
+<\body>
+  <\hide-preamble>
+    \;
+
+    <assign|algo-for|<\macro|cond|block>
+      <render-for> <arg|cond> <render-do><no-page-break>
+
+      <\indent>
+        <arg|block>
+      </indent>
+    </macro>>
+
+    <assign|algo-procedure|<\macro|name|args|body>
+      <render-procedure> <with|font-shape|small-caps|<arg|name>>(<arg|args>)<no-page-break>
+
+      <\indent>
+        <arg|body>
+      </indent>
+    </macro>>
+
+    <assign|specified-algorithm|<\macro|intro|body>
+      <\surround|<compound|next-algorithm>|>
+        <\overlined>
+          <\render-specified-algorithm|<compound|algorithm-text> <with|font-shape|right|<compound|the-algorithm>>>
+            <arg|intro>
+          <|render-specified-algorithm>
+            <arg|body>
+          </render-specified-algorithm>
+        </overlined>
+      </surround>
+    </macro>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture # 13<next-line>Scribe: Yining Chen and Melody Guan <htab|0pt>Nov 05, 2018
+
+  <vspace*|1fn><section|Review and Overview>
+
+  Last lecture, we introduced the following dilemma:<next-line><next-line>If <math|F> is of high complexity:
+
+  <\itemize>
+    <item>Generalization is bad, i.e., <math|W<rsub|F><around|(|<wide|P|^>,<wide|P|^><rsub|\<theta\>>|)>\<napprox\>W<rsub|F><around|(|P,P<rsub|\<theta\>>|)>>.
+  </itemize>
+
+  If <math|F> is of low complexity:
+
+  <\itemize>
+    <item>Generalization is fine.
+
+    <item>However, there is an issue with approximation, i.e., <math|\<exists\>P,Q> s.t. <math|W<rsub|F><around|(|P,Q|)>\<napprox\>W<rsub|1><around|(|P,Q|)>>.
+  </itemize>
+
+  In this lecture we will wrap up our discussion about GANs and introduce online learning and bandit problems.
+
+  <section|Restricted Approximability>
+
+  Is the approximation issue when <math|F> is of low complexity actually a problem? We make the observation that the counterexample <math|P,Q> may not be realizable. Namely, even though we know that <math|\<exists\>Q> s.t. <math|W<rsub|F><around|(|P,Q|)>\<napprox\>W<rsub|1><around|(|P,Q|)>>, perhaps it is possible that <math|\<forall\>Q\<in\>G=<around|{|P<rsub|\<theta\>>|}>>, <math|W<rsub|F><around|(|P,Q|)>\<approx\>W<rsub|1><around|(|P,Q|)>>? The answer is <with|font-shape|italic|yes>, at least in some cases<footnote|The answer is probably also true in general but we don't know how to prove the general case yet.>. As such, we can restrict our restrict our attention to evaluating approximability for those distributions that are actually in the generated class.
+
+  Concretely, we are looking for statements such as: <math|\<exists\>> some fixed <math|c,c<rprime|'>>,
+
+  <\equation*>
+    \<forall\>\<theta\>,W<rsub|1><around|(|P,P<rsub|\<theta\>>|)><rsup|c>\<lesssim\>W<rsub|F><around|(|P,P<rsub|\<theta\>>|)>\<lesssim\>W<rsub|1><around|(|P,P<rsub|\<theta\>>|)><rsup|c<rprime|'>>.
+  </equation*>
+
+  Here <math|\<lesssim\>> may hide not only universal constants but also hyper-parameters such as the dimension of data or the diameter of the distribution.
+
+  If this sandwiching<footnote|Note that if we only had <math|W<rsub|1><around|(|P,P<rsub|\<theta\>>|)><rsup|c>\<lesssim\>W<rsub|F><around|(|P,P<rsub|\<theta\>>|)>> or <math|W<rsub|F><around|(|P,P<rsub|\<theta\>>|)>\<lesssim\>W<rsub|1><around|(|P,P<rsub|\<theta\>>|)><rsup|c<rprime|'>>> then we can cheat by scaling up every <math|f\<in\>F>.> statement is true, then the Wasserstein distance is close to the IMP, which we know from lecture 12 to be generalizable if the function class is small.
+
+  We now prove a theorem of this flavor.
+
+  <\assumption>
+    We make the following three assumptions:
+
+    <\enumerate>
+      <item><math|P\<in\>G>.
+
+      <item><math|\<forall\>\<theta\>>, <math|P<rsub|\<theta\>>> has density <math|p<rsub|\<theta\>>>.
+
+      <item><math|\<forall\>\<theta\><rsub|1>,\<theta\><rsub|2>,log p<rsub|\<theta\><rsub|1>>-log p<rsub|\<theta\><rsub|2>>\<in\>F>.
+    </enumerate>
+  </assumption>
+
+  The last assumption says the discriminator class is powerful enough. In some cases (such as an injective neural network), we can enforce the last assumption. If the network can approximate the logarithm of density then we can add another layer to enable the network to approximate differences between log densities.
+
+  <subsubsection*|Claims>
+
+  We make the following claims for all <math|P,Q\<in\>G>:
+
+  <\enumerate>
+    <item><math|KL*<around|(|P<around|\|||\|>*Q|)>+KL*<around|(|Q<around|\|||\|>*P|)>\<leq\>W<rsub|F><around|(|P,Q|)>>.
+
+    <item>If we additionally assume that <math|\<forall\>f\<in\>F>, <math|f> is <math|L>-Lipschitz,then <math|W<rsub|F><around|(|P,Q|)>\<leq\>L\<cdot\>W<rsub|1><around|(|P,Q|)>>.
+
+    <item>Suppose <math|\<chi\>> (the probability space of <math|P,Q>) is bounded, i.e., <math|\<forall\>x\<in\>\<chi\>,<around|\|||\|>*x<around|\|||\|><rsub|2>\<leq\>D>, then <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>D<rsup|2>\<cdot\>KL*<around|(|P<around|\|||\|>*Q|)>>, where <math|\<lesssim\>> hides only universal constants.
+
+    <item>If we additionally assume that <math|\<forall\>\<theta\>>, the parameterized generator function <math|G<rsub|\<theta\>>> is <math|K>-Lipschitz, then we have <math|W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>K<rsup|2>\<cdot\>KL*<around|(|P<around|\|||\|>*Q|)>>.<next-line><with|font-shape|italic|Comment>: Note this bound now depends on the property of the generator. Intuitively, the “nicer" (more Lipschitz) the generator is, the better the bound gets. This bound improves upon the bound in <with|font-series|bold|Claim 3> (proving that <math|K<rsup|2>\<lesssim\>D<rsup|2>> is beyond the scope of this lecture).
+
+    <item>Suppose <math|\<forall\>x\<in\>\<chi\>,<around|\|||\|>*x<around|\|||\|><rsub|2>\<leq\>D>, and <math|\<forall\>f\<in\>F>, <math|f> is <math|L>-Lipschitz, then
+
+    <\equation*>
+      W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>D<rsup|2>\<cdot\>W<rsub|F><around|(|P,Q|)>\<lesssim\>D<rsup|2>*L\<cdot\>W<rsub|1><around|(|P,Q|)>.
+    </equation*>
+  </enumerate>
+
+  <subsubsection*|Proof Sketches for Claims>
+
+  <\enumerate>
+    <item>Suppose <math|P,Q> have densities <math|p,q>.
+
+    <align*|<tformat|<table|<row|<cell|W<rsub|F><around|(|P,Q|)>>|<cell|=sup<rsub|f\<in\>F><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>>>|<row|<cell|>|<cell|\<geq\>\<bbb-E\><rsub|P>*<around|[|log p-log q|]>-\<bbb-E\><rsub|Q>*<around|[|log p-log q|]>>>|<row|<cell|>|<cell|=\<bbb-E\><rsub|P><around|[|log <around*|(|<frac|p|q>|)>|]>+\<bbb-E\><rsub|Q><around|[|log <around*|(|<frac|q|p>|)>|]>>>|<row|<cell|>|<cell|=KL*<around|(|P<around|\|||\|>*Q|)>+KL*<around|(|Q<around|\|||\|>*P|)>.>>>>>
+
+    The inequality is true because <math|log p-log q\<in\>F>.
+
+    <item>
+
+    <\equation*>
+      W<rsub|F><around|(|P,Q|)>=sup<rsub|f\<in\>F><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>\<leq\>sup<rsub|f<text|is <math|L>-Lipschitz>><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>=L\<cdot\>W<rsub|1><around|(|P,Q|)>.
+    </equation*>
+
+    The inequality is true because <math|F> is a family of <math|L>-Lipschitz functions. Taking a supremum over <math|F> must be upper bounded by taking a supremum over the larger set of all <math|L>-Lipschitz functions.
+
+    <item>Recall that the definition of <math|W<rsub|1><around|(|P,Q|)>> is <math|sup<rsub|f*<text|is >1-<text|Lipschitz>><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>>. Suppose there is a <math|1>-Lipschitz function <math|f<rsup|\<ast\>>> such that
+
+    <\equation*>
+      <around|\||\<bbb-E\><rsub|P>*f<rsup|\<ast\>>-\<bbb-E\><rsub|Q>*f<rsup|\<ast\>>|\|>=sup<rsub|f*<text|is >1-<text|Lipschitz>><around|\||\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f|\|>.
+    </equation*>
+
+    Such <math|f<rsup|\<ast\>>> may not exist, so in a more rigorous proof we will have to consider a sequence of functions and take the limit. For the sake of simplicity, in this proof sketch, we assume such <math|f<rsup|\<ast\>>> exists. Similarly, suppose <math|\<exists\>x<rsub|1>,x<rsub|2>\<in\>\<chi\>> such that
+
+    <\equation*>
+      f<rsup|\<ast\>><around|(|x<rsub|1>|)>=sup<rsub|x\<in\>\<chi\>> f<rsup|\<ast\>><around|(|x|)>,
+    </equation*>
+
+    <\equation*>
+      f<rsup|\<ast\>><around|(|x<rsub|2>|)>=inf<rsub|x\<in\>\<chi\>> f<rsup|\<ast\>><around|(|x|)>.
+    </equation*>
+
+    Since <math|f<rsup|\<ast\>>> is <math|1>-Lipschitz on <math|\<chi\>>,
+
+    <\equation*>
+      sup<rsub|x\<in\>\<chi\>> f<rsup|\<ast\>><around|(|x|)>-inf<rsub|x\<in\>\<chi\>> f<rsup|\<ast\>><around|(|x|)>\<leq\><around|\||x<rsub|1>-x<rsub|2>|\|>\<leq\>2*D.
+    </equation*>
+
+    Recall that <math|\<bbb-E\><rsub|P>*f-\<bbb-E\><rsub|Q>*f> is shift-invariant. We can shift <math|f<rsup|\<ast\>>> so that its range lies in <math|<around|[|0,2*D|]>> without changing the value of <math|\<bbb-E\><rsub|P>*f<rsup|\<ast\>>-\<bbb-E\><rsub|Q>*f<rsup|\<ast\>>>:
+
+    <\equation*>
+      W<rsub|1><around|(|P,Q|)>=<around|\||\<bbb-E\><rsub|P>*f<rsup|\<ast\>>-\<bbb-E\><rsub|Q>*f<rsup|\<ast\>>|\|>\<leq\>sup<rsub|0\<leq\>f\<le\>2*D><around|\||\<bbb-E\><rsub|p>*f-\<bbb-E\><rsub|Q>*f|\|>.
+    </equation*>
+
+    Recall that definition of Total Variation distance is <math|T*V<around|(|P,Q|)>=sup<rsub|0\<leq\>f\<le\>1><around|\||\<bbb-E\><rsub|p>*f-\<bbb-E\><rsub|Q>*f|\|>>, so
+
+    <\equation*>
+      W<rsub|1><around|(|P,Q|)>\<le\>sup<rsub|0\<leq\>f\<le\>2*D><around|\||\<bbb-E\><rsub|p>*f-\<bbb-E\><rsub|Q>*f|\|>\<le\>2*D\<cdot\>T*V<around|(|P,Q|)>.
+    </equation*>
+
+    By Pinsker's Inequality,
+
+    <\equation*>
+      T*V<around|(|P,Q|)>\<lesssim\><sqrt|K*L*<around|(|P<around|\|||\|>*Q|)>>.
+    </equation*>
+
+    Therefore
+
+    <\equation*>
+      W<rsub|1><around|(|P,Q|)>\<lesssim\>2*D\<cdot\><sqrt|K*L*<around|(|P<around|\|||\|>*Q|)>>\<Longleftrightarrow\>W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>D<rsup|2>\<cdot\>K*L*<around|(|P<around|\|||\|>*Q|)>.
+    </equation*>
+
+    <item>To prove this claim, we need two more theorems:
+
+    <\theorem>
+      [Bobkov-Gotze Theorem] Suppose distribution <math|P> satisfies that for all <math|1>-Lipschitz functions <math|f>, <math|x\<sim\>P>,<math|f<around|(|x|)>> is a sub-Gaussian distribution with variance proxy <math|\<sigma\><rsup|2>>, then
+
+      <\equation*>
+        \<forall\>Q,W<rsub|1><around|(|P,Q|)><rsup|2>\<leq\>2*\<sigma\><rsup|2>*K*L*<around|(|P<around|\|||\|>*Q|)>.
+      </equation*>
+    </theorem>
+
+    <\theorem>
+      [Gaussian Concentration Theorem] Suppose <math|Z\<sim\>N<around|(|0,I<rsub|k\<times\>k>|)>> and <math|g:\<bbb-R\><rsup|k>\<rightarrow\>\<bbb-R\>> is <math|L>-Lipschitz, then <math|g<around|(|Z|)>> is sub-Gaussian with variance proxy <math|L<rsup|2>>.
+    </theorem>
+
+    To prove <with|font-series|bold|Claim 4>, we let <math|x\<sim\>P=G<rsub|\<theta\>><around|(|Z|)>>. Since <math|P> is <math|K>-Lipschitz, for any <math|1>-Lipschitz function <math|f>, <math|f\<circ\>G<rsub|\<theta\>><around|(|Z|)>> is <math|K>-Lipschitz. By Gaussian Concentration Theorem, <math|f<around|(|x|)>=f<around|(|G<rsub|\<theta\>><around|(|Z|)>|)>> is sub-Gaussian with variance proxy <math|K<rsup|2>>. By Bobkov-Gotze Theorem,
+
+    <\equation*>
+      \<forall\>Q,W<rsub|1><around|(|P,Q|)><rsup|2>\<leq\>2*K<rsup|2>\<cdot\>K*L*<around|(|P<around|\|||\|>*Q|)>\<Rightarrow\>W<rsub|1><around|(|P,Q|)><rsup|2>\<lesssim\>K<rsup|2>\<cdot\>K*L*<around|(|P<around|\|||\|>*Q|)>.
+    </equation*>
+
+    <item>The proof of <with|font-series|bold|Claim 5> is immediate from <with|font-series|bold|Claims 1, 2, 3>.
+  </enumerate>
+
+  <section|General Overview of Online Learning and Bandit Problems>
+
+  Online learning problems have several distinctive features:
+
+  <\enumerate>
+    <item>The data is <with|font-shape|italic|sequential>. At each time step, the algorithm receives some data and makes a prediction.
+
+    <item>The data may be <with|font-shape|italic|adversarially> given. We cannot assume that each sample is drawn independently from some distribution.
+
+    <item>The feedback is <with|font-shape|italic|limited>. In particular, in bandit problems, the algorithm can only know whether its prediction is right or wrong, but is not given any further information.
+  </enumerate>
+
+  The high-level framework for bandit problems can be seen as a two-player game. In each round, the learner, or player, makes a prediction; then the environment, or adversary, provides some feedback.
+
+  One example of an online learning problem is spam detection. It can be formulated as an online classification (or regression) task:
+
+  <\specified-algorithm>
+    Spam Detection
+
+    <\numbered>
+      <\algo-procedure|Spam Detection|>
+        <\algo-for|<math|t\<leftarrow\>1> to <math|T>>
+          <algo-state|Learner receives some email <math|x<rsub|t>\<in\>X>.>
+
+          <algo-state|Learner predicts <math|<wide|y|^><rsub|t>\<in\>Y> (whether it is spam). (<math|<wide|y|^><rsub|t>=\<cal-A\><around|(|x<rsub|1>,\<ldots\>,x<rsub|t>,y<rsub|1>,\<ldots\>,y<rsub|t-1>|)>>.)>
+
+          <algo-state|Learner sees true label <math|y<rsub|t>\<in\>Y> (maybe adversarially chosen).>
+
+          <algo-state|Learner suffers loss <math|l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>.>
+        </algo-for>
+      </algo-procedure>
+    </numbered>
+  <|specified-algorithm>
+    \;
+  </specified-algorithm>
+
+  How should we evaluate an algorithm for an online learning problem? We can sum up the losses at each time step: <math|<big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>>, but the issue is that the environment can simply return <math|y<rsub|t>\<ne\><wide|y|^><rsub|t>>. The algorithm would get loss <math|\<Theta\><around|(|T|)>> and there is nothing better it can do. Instead, we compare how well the algorithm does with a baseline: Let <math|H> be a set of models <math|X\<rightarrow\>Y>. We define
+
+  <\equation*>
+    <math-up|Regret>=<big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,<wide|y|^><rsub|t>|)>-min<rsub|h\<in\>H> <big|sum><rsub|t=1><rsup|T>l<around|(|y<rsub|t>,h<around|(|x<rsub|t>|)>|)>.
+  </equation*>
+
+  The second term is the best loss in hindsight, i.e., the minimum loss of a single hypothesis in <math|H>, which is chosen after seeing the entire history of samples. This is a more reasonable measure of the performance of the algorithm.
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+    <associate|preamble|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1>>
+    <associate|auto-2|<tuple|2|1>>
+    <associate|auto-3|<tuple|3|2>>
+    <associate|auto-4|<tuple|5|2>>
+    <associate|auto-5|<tuple|3|3>>
+    <associate|footnote-1|<tuple|1|1>>
+    <associate|footnote-2|<tuple|2|1>>
+    <associate|footnr-1|<tuple|1|1>>
+    <associate|footnr-2|<tuple|2|1>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review and Overview> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Restricted Approximability> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <with|par-left|<quote|2tab>|Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3>>
+
+      <with|par-left|<quote|2tab>|Proof Sketches for Claims <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4>>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>General Overview of Online Learning and Bandit Problems> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
+    </associate>
+  </collection>
+</auxiliary>
