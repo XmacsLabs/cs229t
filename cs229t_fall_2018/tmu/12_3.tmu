@@ -1,0 +1,269 @@
+<TMU|<tuple|1.1.0|2025.0.15>>
+
+<style|<tuple|generic|number-europe>>
+
+<\body>
+  <\hide-preamble>
+    <assign|E|<macro|\<bbb-E\>>>
+
+    <assign|N|<macro|\<bbb-N\>>>
+
+    <assign|Z|<macro|\<bbb-Z\>>>
+
+    <assign|R|<macro|\<bbb-R\>>>
+
+    <assign|Q|<macro|\<bbb-Q\>>>
+
+    <assign|C|<macro|\<bbb-C\>>><assign|CP|<macro|<with|math-font|Bbb|CP>>><assign|D|<macro|\<bbb-D\>>><new-theorem|cor|Corollary><new-theorem|lem|Lemma><new-theorem|prop|Proposition><new-theorem|thm|Theorem><assign|Var|<macro|<math-up|Var>>><assign|Cov|<macro|<math-up|Cov>>><assign|Res|<macro|<math-up|Res>>><assign|Inv|<macro|<math-up|Inv>>><assign|Aut|<macro|<math-up|Aut>>><assign|indist|<macro|<long-arrow|\<rubber-rightarrow\>|d>>><assign|ra|<macro|\<rightarrow\>>><assign|lra|<macro|\<leftrightarrow\>>><assign|Ra|<macro|\<Rightarrow\>>><assign|nra|<macro|\<nrightarrow\>>><assign|mt|<macro|\<mapsto\>>><assign|se|<macro|\<simeq\>>><assign|tpi|<macro|2 \<pi\>i>><assign|te|<macro|\<triangleq\>>>
+
+    <active*|<inactive|<assign|Regret|<macro|<math-up|Regret>>>>>
+  </hide-preamble>
+
+  <\padded-center>
+    <with|font-series|bold|font-size|1.19|CS229T/STATS231: Statistical Learning Theory>
+  </padded-center>
+
+  <no-indent>Lecturer: Tengyu Ma <htab|0pt>Lecture # 10<next-line>Scribe: Eric Wang (ejwang) <htab|0pt>December 3, 2018
+
+  \;
+
+  <vspace*|1fn><section|Review>
+
+  Last time, we talked about the UCB algorithm and the constant multi-armed bandit problem. In this lecture we'll give the regret bound analysis for that problem and talk about the Bayesian regret setting.
+
+  Last time, we defined the <with|font-shape|italic|lower confidence bound>
+
+  <\equation*>
+    L*C*B<rsub|t>\<ast\><around|(|a|)>=<wide|\<mu\>|^><rsub|t-1><around|(|a|)>=2*<sqrt|<frac|log T|n<rsub|t-1>*a>>.
+  </equation*>
+
+  We choose the action <math|a<rsub|t>> according to the LCB:
+
+  <\equation*>
+    a<rsub|t>=arg min<rsub|a\<in\><around|[|n|]>> L*C*B<rsub|t><around|(|a|)>.
+  </equation*>
+
+  We call this principle “optimism in the face of uncertainty”; we're looking at the most optimistic outcome consistent with the existing data. We claimed that this is a reasonable confidence bound: <with|font-shape|italic|for any action <math|a> with probability <math|\<gtr\>1-<frac|1|T>>, for all t in <math|<around*|{|1,\<ldots\>,T|}>> we have>
+
+  <\eqnarray*>
+    <tformat|<table|<row|<cell|<around|\||<wide|\<mu\>|^><rsub|t><around|(|a|)>-\<mu\><around|(|a|)>|\|>>|<cell|\<leq\>>|<cell|2*<sqrt|<frac|log T|n<rsub|t><around|(|a|)>>>,>>|<row|<cell|\<mu\><around|(|a|)>>|<cell|=>|<cell|<around*|[|<wide|\<mu\>|^><around|(|a|)>-2*<sqrt|<frac|log T|n<rsub|t><around|(|a|)>>>,<wide|\<mu\>|^><rsub|t><around|(|a|)>+2*<sqrt|<frac|log T|n<rsub|t><around|(|a|)>>>|]>.>>>>
+  </eqnarray*>
+
+  <with|font-shape|italic|>
+
+  \ This can be viewed as a confidence interval that scales as <math|1/<sqrt|n>>. Finally, we had this theorem:
+
+  <\theorem>
+    The regret of the UCB algorithm is bounded above by
+
+    <\equation*>
+      <big|sum><rsub|a:\<Delta\>*a\<gtr\>0>O<around*|(|<frac|log T|\<Delta\>*a>|)>.
+    </equation*>
+
+    (In comparison, the explore-then-exploit algorithm has regret <math|<big|sum>O<around*|(|<frac|log T\<cdot\>\<Delta\>*a|\<Delta\><rsup|2>>|)>>).
+  </theorem>
+
+  Recall that <math|\<Delta\>*a=\<mu\><around|(|a|)>-\<mu\><around|(|a<rsup|\<ast\>>|)>>, <math|\<Delta\>=min<rsub|a:\<Delta\>*a\<gtr\>0> \<Delta\>*a>. Hence <math|<big|sum>O<around*|(|<frac|log T\<cdot\>\<Delta\>*a|\<Delta\><rsup|2>>|)>\<geq\><big|sum>O<around*|(|<frac|log T|\<Delta\>*a>|)>>. The proof is pretty straighforward given the earlier claim:
+
+  <\proof>
+    Recall that the regret is equal to
+
+    <\equation*>
+      <big|sum><around|[|n<rsub|T><around|(|a|)>|]>\<cdot\>\<Delta\>*a.
+    </equation*>
+
+    Thus it suffices to show that <math|<E><around*|[|n<rsub|T><around|(|a|)>|]>\<geq\>O<around|(|<frac|log T|\<delta\>*a<rsup|2>>|)>> for all <math|a>. Fix one such <math|a>. We define <math|T<rsub|0>> analogously in the explore-and-exploit algorithm:
+
+    <\align*>
+      <tformat|<table|<row|<cell|T<rsub|0><te><frac|20*log T|\<Delta\>*a<rsup|2>>;<E><around*|[|n<rsub|T><around|(|a|)>|]>\<leq\>T<rsub|0>+<big|sum><rsub|t=T<rsub|0>><rsup|T><E><around*|[|<with|math-font-family|bf|1>*<around|(|a<rsub|t>=a,n<rsub|t-1><around|(|a|)>\<geq\>T<rsub|0>|)>|]>.>>>>
+    </align*>
+
+    This is because
+
+    <\align*>
+      <tformat|<table|<row|<cell|<E><around*|[|n<rsub|T><around|(|a|)>|]>>|<cell|=<E><around*|[|<big|sum><rsub|t=1><rsup|T><with|math-font-family|bf|1>*<around|(|a<rsub|t>=a|)>|]>>>|<row|<cell|>|<cell|=<big|sum><rsub|t=1><rsup|T><E><around*|[|<with|math-font-family|bf|1>*<around|(|a<rsub|t>=a,n<rsub|t-1><around|(|a|)>\<less\>T<rsub|0>|)>|]>+<big|sum><rsub|t=1><rsup|T>E*<around*|[|<with|math-font-family|bf|1>*<around|(|a<rsub|t>=a,n<rsub|t-1><around|(|a|)>\<geq\>T<rsub|0>|)>|]>>>>>
+    </align*>
+
+    Suppose the events <math|E<rsub|a>,E<rsub|a<rsup|\<ast\>>>> in the claim happen. Then
+
+    <\align*>
+      <tformat|<table|<row|<cell|L*C*B<rsub|t><around|(|a<rsup|\<ast\>>|)>>|<cell|\<leq\>\<mu\><around|(|a<rsup|\<ast\>>|)>>>|<row|<cell|L*C*B<rsub|t><around|(|a|)>>|<cell|=<wide|\<mu\>|^><rsub|t-1><around|(|a|)>-2*<sqrt|<frac|log T|n<rsub|t-1><around|(|a|)>>>>>|<row|<cell|>|<cell|\<geq\>\<mu\><around|(|a|)>-2*<sqrt|<frac|log T|n<rsub|t-1><around|(|a|)>>>-2*<sqrt|<frac|log T|n<rsub|t-1><around|(|a|)>>>>>|<row|<cell|>|<cell|\<geq\>\<mu\><around|(|a<rsup|\<ast\>>|)>+\<Delta\>*a-4*<sqrt|<frac|log T|n<rsub|t-1><around|(|a|)>>>>>|<row|<cell|>|<cell|\<geq\>\<mu\><around|(|a<rsup|\<ast\>>|)>+\<Delta\>*a-4*<sqrt|<frac|log T|T<rsub|0>>>>>|<row|<cell|>|<cell|\<gtr\>\<mu\><around|(|a<rsup|\<ast\>>|)>>>>>
+    </align*>
+
+    Hence <math|L*C*B<rsub|t><around|(|a|)>\<geq\>L*C*B<rsub|t><around|(|a<rsup|\<ast\>>|)>> and <math|a<rsub|t>\<neq\>a>. Therefore
+
+    <\align*>
+      <tformat|<table|<row|<cell|<E><around*|[|n<rsub|T><around|(|a|)>|]>>|<cell|\<leq\>T<rsub|0>+<big|sum><rsub|t=1><rsup|T>Pr <around*|[|<wide|E<rsub|a>\<wedge\>E<rsub|a<rsup|\<ast\>>>|\<bar\>>|]>>>|<row|<cell|>|<cell|\<leq\>T<rsub|0>+<frac|2|T>*<around|(|T-T<rsub|0>|)>>>|<row|<cell|>|<cell|\<leq\>T<rsub|0>+2\<leq\>2*T<rsub|0>\<leq\>O<around*|(|<frac|log T|\<Delta\>*a<rsup|2>>|)>.>>>>
+    </align*>
+
+    \ 
+  </proof>
+
+  Last time, we provided an informal proof of the claim using Hoeffding's inequality. However, the conditions of Hoeffding's inequality weren't actually satisfied. The number of random variables was itself a random variable, for instance. We can get around that by using a high-probability bound:
+
+  <section|Rigorizing the proof from last time>
+
+  Consider the following provess:
+
+  <\itemize>
+    <item>Generate <math|Z<rsub|1>,\<ldots\>,Z<rsub|T>\<sim\>D<rsub|a>> in advance, before the game starts.
+
+    <item>Every time action <math|a> is taken, return the next unused <math|Z<rsub|j>> as a loss.
+
+    <\equation*>
+      \<ell\><rsub|t><around|(|a|)><te>Z<rsub|n<rsub|t-1><around|(|a|)>+1>.
+    </equation*>
+  </itemize>
+
+  Although the process of generation is very complicated, the process of generating the <math|Z>s is still independent. Now, by Hoeffding's inequality and the union bound,
+
+  <\equation*>
+    \<forall\>j=1,\<ldots\>,T:<around*|\||<frac|1|j>*<big|sum><rsub|k=1><rsup|j>Z<rsub|k>-\<mu\><around|(|a|)>|\|>\<leq\>2*<sqrt|<frac|log T|j>>.
+  </equation*>
+
+  Hence
+
+  <\equation*>
+    <wide|\<mu\>|^><rsub|t><around|(|a|)>-<frac|1|n<rsub|t><around|(|a|)>>*<big|sum><rsub|i=1><rsup|T>\<ell\><rsub|i><around|(|a|)>*<with|math-font-family|bf|1>*<around|(|a<rsub|i>=a|)>=<frac|1|n<rsub|t><around|(|a|)>>*<big|sum><rsub|j=1><rsup|n<rsub|t><around|(|a|)>>Z<rsub|j>
+  </equation*>
+
+  and <math|<around|\||<wide|\<mu\>|^><rsub|t><around|(|a|)>-\<mu\><around|(|a|)>|\|>\<leq\>2*<sqrt|<frac|log T|n<rsub|t><around|(|a|)>>>>, completing the proof.
+
+  <section|Bayesian Multi-Armed Bandit Problem>
+
+  <with|font-series|bold|The general stochastic bandit problem:> We have:
+
+  <\itemize>
+    <item>A model parameter <math|\<theta\>\<in\>\<Theta\>>. In the original problem, this was <math|\<mu\><around|(|1|)>,\<ldots\>,\<mu\><around|(|N|)>>.
+
+    <item>An action <math|a> in a family <math|\<cal-A\>>. In the original problem, this was <math|a\<in\><around|[|N|]>>.
+
+    <item>A distribution of loss, <math|D<around|(|a,\<theta\>|)>>. In the original problem, this was <math|D<rsub|a>>.
+  </itemize>
+
+  There is a ground truth parameter, <math|\<theta\><rsup|\<ast\>>>. Now, at time <math|t>, if action <math|a<rsub|t>> is chosen, we observe a loss <math|L<rsub|a<rsub|t>,\<theta\><rsup|\<ast\>>>\<sim\>D<around|(|a,\<theta\><rsup|\<ast\>>|)>>. The <with|font-shape|italic|optimal action> is a function
+
+  <\equation*>
+    a<rsup|\<ast\>>:\<Theta\><ra>\<cal-A\> <math-up|such that>
+  </equation*>
+
+  <\equation*>
+    a<rsup|\<ast\>><around|(|\<theta\>|)>=arg min<rsub|a\<in\>\<cal-A\>><E><rsub|L\<sim\>D<around|(|a,\<theta\><rsup|\<ast\>>|)>><around|[|L|]>.
+  </equation*>
+
+  For simplicity, we work with unique optimal actions. In the multi-armed bandit problem, this was equal to <math|arg min<rsub|a\<in\><around|[|n|]>> \<mu\><around|(|a|)>>. For a ground truth <math|\<theta\><rsup|\<ast\>>> and actions <math|a<rsub|1>,\<ldots\>,a<rsub|T>>, we define
+
+  <\align*>
+    <tformat|<table|<row|<cell|<Regret><around|(|\<theta\><rsup|\<ast\>>,a,\<ldots\>,a<rsub|T>|)>>|<cell|=<below|<E>|L<rsub|a<rsub|t>,\<theta\><rsup|\<ast\>>>\<sim\>D<around|(|a<rsub|t>,\<theta\><rsup|\<ast\>>|)>;L<rsub|a<rsup|\<ast\>><rsub|t>,\<theta\><rsup|\<ast\>>>\<sim\>D(a<rsup|\<ast\>><around|(|\<theta\><rsup|\<ast\>>|)>,\<theta\><rsup|\<ast\>>><around*|[|<big|sum><rsub|t>L<rsub|a<rsub|t>,\<theta\><rsup|\<ast\>>>-<big|sum><rsub|t>L<rsub|a<rsup|\<ast\>><around|(|\<theta\><rsup|\<ast\>>|)>,\<theta\><rsup|\<ast\>>>|]>.>>>>
+  </align*>
+
+  We now turn to the Bayesian setting, where <math|\<theta\><rsup|\<ast\>>> is posited to be drawn from some distribution <math|Q>, the <with|font-shape|italic|prior of the model parameter>. Let <math|A<rsub|1>,\<ldots\>,A<rsub|T>> be the actions taken by the algorithm. Then the Bayesian regret of the algorithm is defined as follows:
+
+  <\align*>
+    <tformat|<table|<row|<cell|<Regret>>|<cell|=<below|<E>|\<theta\><rsup|\<ast\>>\<sim\>Q><around*|[|<below|<E>|A<rsub|1>,\<ldots\>,A<rsub|T>><around*|[|<Regret><around|(|\<theta\><rsup|\<ast\>>,A<rsub|1>,\<ldots\>,A<rsub|T>|)>|]>|]>>|<cell|=<E><rsub|\<cdots\>><around*|[|<big|sum><rsub|t>L<rsub|a<rsub|t>,\<theta\><rsup|\<ast\>>>-<big|sum><rsub|t>L<rsub|a<rsup|\<ast\>><around|(|\<theta\><rsup|\<ast\>>|)>,\<theta\><rsup|\<ast\>>>|]>>>>>
+  </align*>
+
+  There's nothing special about this formulation. But this is a reasonable setting, and it exhibits some fairly nice behavior.
+
+  <section|Solving the Bayesian MAB problem>
+
+  One algorithm is <with|font-shape|italic|Thompson sampling>. “Repeatedly updating the posterior, drawing ground truth from the posterior, then playing the best action according to that truth.”
+
+  Let <math|\<cal-F\><rsub|t-1>> as shorthand for the random variables observed so far:
+
+  <\equation*>
+    \<cal-F\><rsub|t-1>=<around*|{|A<rsub|1>,L<rsub|1>,\<ldots\>,A<rsub|t-1>,L<rsub|t-1>|}>.
+  </equation*>
+
+  On each iteration,
+
+  <\itemize>
+    <item>Compute the distribution
+
+    <\equation*>
+      p<rsub|r><around|(|\<theta\>|)>=Pr <around|(|\<theta\><rsup|\<ast\>>=\<theta\>\|\<cal-F\><rsub|t-1>|)>.
+    </equation*>
+
+    This is the posterior of <math|\<theta\><rsup|\<ast\>>\|\<cal-F\><rsub|t-1>>.
+
+    <item>Sample <math|\<theta\><rsub|t>\<sim\>p<rsub|t>>.
+
+    <item>Play <math|a<rsup|\<ast\>><around|(|\<theta\><rsub|t>|)>>.
+  </itemize>
+
+  Next time, we'll bound the regret of Thompson sampling, as determined in a paper by [Russo and van Roy, '16].
+
+  <section|Info Theory Background>
+
+  (We need this to even state our bound.) Let <math|\<cal-X\>> be a finite set and let <math|X> be a random variable over <math|\<cal-X\>>. The <with|font-shape|italic|entropy> of <math|X> is a measure of the amount of uncertainty, and it is given by
+
+  <\equation*>
+    H<around|(|X|)>=-<big|sum><rsub|x\<in\>\<cal-X\>>P*r*<around|(|X=x|)>*log Pr <around|(|X=x|)>.
+  </equation*>
+
+  It is a fact that <math|0\<leq\>H<around|(|X|)>\<leq\>log <around|\||X|\|>> and this follows from the concavity of the logarithm.
+
+  Let <math|X,Y> be random variables, The <with|font-shape|italic|conditional entropy> <math|H<around|(|X\|Y|)>> is defined as
+
+  <\equation*>
+    <big|sum><rsub|y>H*<around|(|X\|Y=y|)>*Pr <around|(|Y=y|)>.
+  </equation*>
+
+  We define the <with|font-shape|italic|mutual information> or “entropy reduction” between <math|X> and <math|Y> is
+
+  <\equation*>
+    I<around|(|X;Y|)><te>H<around|(|X|)>-H<around|(|X\|Y|)>.
+  </equation*>
+
+  <with|font-shape|italic|“How much entropy have I lost by observing Y?”>
+
+  <subsection|Properties of conditional information and mutual information>
+
+  <\itemize>
+    <item><math|H<around|(|X\|Y|)>=H<around|(|<around|(|X,Y|)>|)>-H<around|(|Y|)>>.
+
+    <item><math|I<around|(|X;Y|)>=I<around|(|Y;X|)>=H<around|(|X|)>+H<around|(|Y|)>-H<around|(|X,Y|)>>
+
+    <item><math|I<around|(|X;Y|)>\<geq\>0\<Leftrightarrow\>H<around|(|X\|Y|)>\<leq\>H<around|(|x|)>>
+
+    <item><math|I<around|(|X;Y|)>\<geq\>H<around|(|X|)>> (because <math|H<around|(|X\|Y|)>\<geq\>0>).
+
+    <item><math|I<around|(|X;Y|)>=0\<Leftrightarrow\>X,Y> independent.
+  </itemize>
+</body>
+
+<\initial>
+  <\collection>
+    <associate|page-medium|paper>
+    <associate|page-screen-margin|false>
+  </collection>
+</initial>
+
+<\references>
+  <\collection>
+    <associate|auto-1|<tuple|1|1|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+    <associate|auto-2|<tuple|2|2|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+    <associate|auto-3|<tuple|3|3|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+    <associate|auto-4|<tuple|4|3|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+    <associate|auto-5|<tuple|5|4|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+    <associate|auto-6|<tuple|5.1|4|..\\..\\AppData\\Roaming\\liiilabs\\texts\\scratch\\no_name_7.tm>>
+  </collection>
+</references>
+
+<\auxiliary>
+  <\collection>
+    <\associate|toc>
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|1<space|2spc>Review> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-1><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|2<space|2spc>Rigorizing the proof from last time> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-2><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|3<space|2spc>Bayesian Multi-Armed Bandit Problem> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-3><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|4<space|2spc>Solving the Bayesian MAB problem> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-4><vspace|0.5fn>
+
+      <vspace*|1fn><with|font-series|<quote|bold>|math-font-series|<quote|bold>|5<space|2spc>Info Theory Background> <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-5><vspace|0.5fn>
+
+      <with|par-left|<quote|1tab>|5.1<space|2spc>Properties of conditional information and mutual information <datoms|<macro|x|<repeat|<arg|x>|<with|font-series|medium|<with|font-size|1|<space|0.2fn>.<space|0.2fn>>>>>|<htab|5mm>> <no-break><pageref|auto-6>>
+    </associate>
+  </collection>
+</auxiliary>
